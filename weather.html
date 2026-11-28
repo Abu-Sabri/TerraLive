@@ -1,216 +1,215 @@
 <!DOCTYPE html>
-<!-- =========================================================
-     TerraLive — weather.html  (Atmospheric)
-
-     Current weather, air quality, a 24-hour temperature
-     chart and a seven-day outlook for one city.
-     Data: Open-Meteo (free, no key). Code: weather.js
-     ========================================================= -->
+<!-- =====================================================================
+     TERRALIVE — live planetary data
+     Page   : weather.html  (Weather — current conditions + air quality)
+     Data   : Open-Meteo (free, no API key) for the selected city
+     Note   : <body data-page="weather"> tells js/app.js which module
+              to run. Layout: current-weather panel, air-quality panel,
+              24-hour temperature bar chart.
+===================================================================== -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Live weather, air quality, a 24-hour chart and a seven-day outlook for cities worldwide, powered by the Open-Meteo API." />
-  <meta name="theme-color" content="#0C0E12" />
+  <meta name="description" content="Live weather, wind, sun times, air quality and a seven-day outlook for cities worldwide, powered by the Open-Meteo API." />
+  <meta name="theme-color" content="#15181D" />
   <title>TerraLive — Weather &amp; air quality</title>
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23E9B44C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E9B44C'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23D9A445' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23D9A445'/%3E%3C/svg%3E" />
+
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="style.css" />
 </head>
 
-<body>
+<body data-page="weather">
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand" href="index.html">Terra<span>Live</span></a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu"
-              aria-expanded="false" aria-controls="nav-links">
+      <a class="brand" href="index.html">
+        Terra<span class="brand-accent">Live</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
         <span></span><span></span><span></span>
       </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="earthquakes.html">Seismic</a></li>
-        <li><a href="weather.html" class="active" aria-current="page">Weather</a></li>
-        <li><a href="iss.html">Orbital</a></li>
-        <li><a href="about.html">About</a></li>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html"        class="nav-link">Home</a></li>
+        <li><a href="earthquakes.html" class="nav-link">Earthquakes</a></li>
+        <li><a href="weather.html"     class="nav-link active" aria-current="page">Weather</a></li>
+        <li><a href="iss.html"         class="nav-link">ISS</a></li>
+        <li><a href="about.html"       class="nav-link">About</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container page-enter">
 
     <noscript>
-      <p class="noscript">This dashboard loads its data with JavaScript. Please switch JavaScript on to use it.</p>
+      <p class="noscript-banner">TerraLive streams live data with JavaScript — please enable it to use this dashboard.</p>
     </noscript>
 
     <!-- ============ PAGE HEADER ============ -->
-    <section class="page-head">
-      <div>
-        <p class="eyebrow">02 · Atmospheric · Open-Meteo feed</p>
-        <h1 class="page-title">Weather &amp; air quality</h1>
-        <p class="page-sub">
-          One live report at a time: the current conditions, the air-quality
-          index, the next 24 hours of temperature and a seven-day outlook.
-          Type a city in the box below to move the report.
-        </p>
+    <section class="page-header">
+      <div class="page-header-top">
+        <div>
+          <p class="eyebrow">02 · Weather · Open-Meteo feed</p>
+          <h1 class="page-title">Weather &amp; air quality</h1>
+          <p class="page-sub" id="wx-intro">
+            One live report per city: the current observation with a wind
+            dial, sun and moon times, the US air-quality index, the next
+            24 hours of temperature and the seven-day outlook — all fetched
+            from Open-Meteo's free, keyless API. The page opens on
+            <strong>your own location</strong> (by IP, refined by GPS if you
+            allow it) — search any other city on Earth below.
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- ============ CITY PICKER ============ -->
-    <section class="toolbar" aria-label="City picker">
-      <div class="city-field">
-        <label for="city-search" class="stat-label" style="margin:0">City</label>
-
-        <!-- A normal search box plus a <datalist>: the browser shows the
-             matching city names as a drop-down, so no extra code is
-             needed for the menu itself. weather.js fills the list in. -->
-        <input type="search" id="city-search" list="city-options"
-               placeholder="Search cities…" autocomplete="off" spellcheck="false" />
-        <datalist id="city-options"></datalist>
+    <!-- ============ STATION BAR — picker + live status ============ -->
+    <section class="station-bar" aria-label="City picker and feed status">
+      <div class="city-selector">
+        <label for="city-search" class="city-label">City</label>
+        <!-- Live search: js/cities.js queries the Open-Meteo geocoding API
+             (GeoNames data) as you type and merges the hits with the
+             bundled offline seed — at most 12 options are ever rendered,
+             so the page stays fast wherever you are. -->
+        <input id="city-search" class="city-search" type="search"
+               autocomplete="off" spellcheck="false"
+               placeholder="Search any city on Earth…" />
+        <select id="city-select" class="city-dropdown"
+                aria-label="Matching cities"></select>
+        <p class="city-hint" id="city-hint" aria-live="polite"></p>
       </div>
-
-      <div class="toolbar-actions">
-        <span class="pill is-loading" id="weather-pill">loading</span>
-        <button class="btn btn-small" id="refresh-button">Refresh</button>
+      <div class="station-side">
+        <span class="status-pill syncing" id="wx-status"><span class="dot"></span><span class="status-text">Syncing</span></span>
+        <button class="btn btn-ghost btn-small" id="wx-refresh">Refresh</button>
       </div>
     </section>
 
-    <div class="banner" id="weather-banner" hidden>
-      Could not reach Open-Meteo. Check the connection and press Refresh.
+    <!-- Error banner — hidden until a module detects a failed request -->
+    <div class="node-alert" id="wx-alert" hidden>
+      <strong>Offline</strong> — can't reach Open-Meteo right now. Check your
+      connection and press <em>Refresh</em> to retry.
+    </div>
+
+    <!-- Air-quality health alert — unhidden by js/pages/weather.js ONLY
+         when the live
+         US AQI for the selected city is 101 or worse ("Unhealthy for
+         Sensitive Groups" and above on the official EPA scale). -->
+    <div class="aqi-alert" id="aqi-alert" hidden role="alert">
+      <strong class="aqi-alert-heading">Air quality alert</strong>
+      <span class="aqi-alert-text">—</span>
     </div>
 
     <!-- ============ CURRENT WEATHER + AIR QUALITY ============ -->
     <section class="weather-grid" aria-label="Current weather and air quality">
 
-      <!-- LEFT: current conditions -->
+      <!-- LEFT: current weather -->
       <div class="panel">
         <div class="panel-head">
           <span>Current weather</span>
-          <span class="mono dim" id="observed-at">—</span>
+          <span class="mono dim" id="obs-time">—</span>
         </div>
 
-        <div class="current">
-          <div class="current-icon" id="weather-icon"></div>
+        <div class="current-main">
+          <div class="current-icon" id="wx-icon" role="img" aria-label="Current weather symbol">…</div>
           <div>
-            <div class="current-temp"><span id="temperature">—</span><span>°C</span></div>
-            <div class="current-desc" id="sky">waiting for data…</div>
-            <div class="current-feels" id="feels-like">—</div>
+            <div class="current-temp"><span id="wx-temp">—</span><span class="temp-unit">°C</span></div>
+            <div class="current-desc" id="wx-desc">waiting for data…</div>
+            <div class="current-feels mono" id="wx-feels">—</div>
           </div>
-          <div class="current-place">
-            <b id="place">—</b>
-            <span id="place-note">—</span>
-          </div>
+          <!-- Live wind dial — the needle is aimed by js/pages/weather.js. -->
+          <div class="wind-dial" id="wx-dial" role="img" aria-label="Wind dial">…</div>
         </div>
 
-        <div class="sun-strip" id="sun-strip">
-          <span>↑ sunrise <b id="sunrise">—</b></span>
-          <span>↓ sunset <b id="sunset">—</b></span>
-          <span>daylight <b id="daylight">—</b></span>
+        <div class="sun-times" id="sun-times" hidden>
+          <span class="st-cell">↑ <b id="sun-rise">—</b></span>
+          <span class="st-cell">↓ <b id="sun-set">—</b></span>
+          <span class="st-cell" id="sun-length">—</span>
+          <span class="st-cell st-moon" id="moon-phase">—</span>
         </div>
 
+        <!-- The eight measurements, one stat cell each (filled by the module).
+             Each label carries a small instrument glyph. -->
+        <div class="detail-grid">
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5C15.5 7.7 18 10.8 18 13.7A6 6 0 0 1 6 13.7C6 10.8 8.5 7.7 12 3.5Z"/></svg>Humidity</div><div class="stat-value" id="wx-humidity">—</div></div>
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>Wind</div><div class="stat-value" id="wx-wind">—</div></div>
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h8.5a2.5 2.5 0 1 0-2.5-2.5M3 12h14.5a3 3 0 1 1-3 3M3 16h6.5"/></svg>Gusts</div><div class="stat-value" id="wx-gust">—</div></div>
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 18a8.5 8.5 0 1 1 13 0M12 14l3.5-4.5"/><circle cx="12" cy="14" r="1.4" fill="currentColor" stroke="none"/></svg>Pressure</div><div class="stat-value" id="wx-pressure">—</div></div>
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>Cloud cover</div><div class="stat-value" id="wx-cloud">—</div></div>
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13l-1.6 4.2M12.5 13l-1.6 4.2M17 13l-1.6 4.2"/></svg>Precipitation</div><div class="stat-value" id="wx-precip">—</div></div>
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.8"/><path d="M12 3.2v2M12 18.8v2M3.2 12h2M18.8 12h2M5.8 5.8l1.4 1.4M16.8 16.8l1.4 1.4M5.8 18.2l1.4-1.4M16.8 7.2l1.4-1.4"/></svg>UV index</div><div class="stat-value" id="wx-uv">—</div></div>
+          <div class="stat-cell"><div class="stat-label"><svg class="stat-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17h18M7.5 17a4.5 4.5 0 0 1 9 0M12 8.5V5.5M6.2 11.2 4.8 9.8M17.8 11.2 19.2 9.8"/></svg>Sun</div><div class="stat-value" id="wx-day">—</div></div>
+        </div>
       </div>
 
-      <!-- RIGHT: air quality -->
+      <!-- RIGHT: air quality index -->
       <div class="panel">
         <div class="panel-head">
-          <span>Air quality</span>
-          <span class="mono dim">US AQI</span>
+          <span>Air quality index</span>
+          <span class="mono dim">US AQI · Open-Meteo</span>
         </div>
 
         <div class="aqi-main">
-          <div class="aqi-value" id="aqi">—</div>
+          <div class="aqi-value" id="aqi-value">—</div>
           <div class="aqi-category" id="aqi-category">waiting for data…</div>
           <p class="aqi-advice" id="aqi-advice">—</p>
+          <p class="aqi-eu mono dim">European AQI reading: <span id="aqi-eu">—</span></p>
         </div>
 
-        <!-- The official 0–500 scale with a marker on today's reading. -->
-        <div class="aqi-scale" id="aqi-scale" hidden>
-          <div class="aqi-marker" id="aqi-marker"></div>
-        </div>
-        <div class="aqi-scale-labels">
-          <span>0 good</span><span>100</span><span>200</span><span>300</span><span>500</span>
-        </div>
-      </div>
-    </section>
+        <!-- The official EPA scale, 0–500, with today's reading marked by
+             the needle — built by the module in the site palette. -->
+        <div class="aqi-scale" id="aqi-scale" hidden></div>
 
-    <!-- ============ WHAT IS IN THE AIR ============ -->
-    <section class="panel" aria-label="Pollutants" style="margin-top:20px">
-      <div class="panel-head">
-        <span>What is in the air</span>
-        <span class="mono dim" style="text-transform:none">µg/m³ · each bar has its own scale</span>
+        <!-- Pollutant bars are generated from the API response -->
+        <div class="pollutants" id="pollutants"></div>
+        <p class="pollutants-note">
+          Readings are model estimates (CAMS) for these coordinates,
+          served by Open-Meteo — during a dust storm they can read
+          higher than a nearby street-level monitor. Each bar is scaled
+          to that pollutant's own display maximum — a layout choice for
+          reading, not an official EPA breakpoint.
+        </p>
       </div>
-      <!-- The bars are written by weather.js -->
-      <div class="pollutants" id="pollutants"></div>
-    </section>
 
-    <!-- ============ THE EIGHT MEASUREMENTS ============ -->
-    <section class="stat-grid eight" aria-label="Measurements" style="margin-top:20px">
-      <div class="stat-cell">
-        <div class="stat-label">Humidity</div>
-        <div class="stat-value" id="humidity">—</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-label">Wind</div>
-        <div class="stat-value" id="wind">—</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-label">Gusts</div>
-        <div class="stat-value" id="gusts">—</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-label">Direction</div>
-        <div class="stat-value" id="wind-direction">—</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-label">Pressure</div>
-        <div class="stat-value" id="pressure">—</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-label">Clouds</div>
-        <div class="stat-value" id="clouds">—</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-label">Rain</div>
-        <div class="stat-value" id="rain">—</div>
-      </div>
-      <div class="stat-cell">
-        <div class="stat-label">UV index</div>
-        <div class="stat-value" id="uv">—</div>
-      </div>
     </section>
 
     <!-- ============ 24 HOUR TEMPERATURE CHART ============ -->
-    <h2 class="section-label"><span class="num">03</span> The next 24 hours</h2>
-
-    <section class="panel" aria-label="Hourly temperature">
+    <section class="panel chart-panel" aria-label="24 hour temperature forecast">
       <div class="panel-head">
-        <span>Temperature · °C</span>
-        <span class="mono dim">hover a bar for the exact reading</span>
+        <span>Hourly forecast — next 24 h</span>
+        <span class="mono dim">temperature °C · hover a bar</span>
       </div>
-      <div class="temp-chart" id="temp-chart"></div>
-      <div class="temp-axis">
-        <span id="chart-low">low —</span>
-        <span id="chart-high">high —</span>
+      <!-- High / low / mean summary — filled by the module. -->
+      <div class="chart-summary" id="chart-summary"></div>
+      <!-- The bars are plain divs whose heights are set by the module
+           (no chart library). Hover any column for the exact reading;
+           night hours are tinted blue. -->
+      <div class="temp-chart" id="temp-chart">
+        <p class="loading-text">Loading the forecast…</p>
       </div>
     </section>
 
     <!-- ============ SEVEN DAY OUTLOOK ============ -->
-    <h2 class="section-label"><span class="num">04</span> Seven-day outlook</h2>
-
-    <section class="panel" aria-label="Seven day outlook">
+    <section class="panel daily-panel" aria-label="Seven day outlook">
+      <div class="panel-head">
+        <span>Seven-day outlook</span>
+        <span class="mono dim" id="daily-stamp">Open-Meteo</span>
+      </div>
       <div class="daily-strip" id="daily-strip">
-        <div class="day-card">Loading…</div>
+        <p class="loading-text">Loading the outlook…</p>
       </div>
     </section>
 
-    <p class="note">
-      Last fetched: <span class="mono" id="weather-updated">—</span> ·
-      Open-Meteo's free tier needs no API key. Air quality is the US AQI
-      scale from the same provider.
+    <p class="map-note">
+      Last fetched: <span class="mono" id="wx-updated">—</span> · Open-Meteo's free
+      tier needs no API key — which is exactly why it's here.
     </p>
 
   </main>
@@ -218,41 +217,58 @@
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div>
-          <p class="footer-title">Terra<span>Live</span></p>
+        <div class="footer-brand">
+          <p class="footer-title">Terra<span class="brand-accent">Live</span></p>
           <p class="footer-blurb">
-            A small live dashboard built from the web's own building blocks —
-            hand-written HTML, CSS and JavaScript. No frameworks, no build
-            step, no API keys.
+            A live planetary dashboard built from the web's own building
+            blocks — hand-written HTML, CSS and JavaScript, no frameworks,
+            no build step, no API keys.
           </p>
         </div>
         <div>
           <p class="footer-heading">Data</p>
           <ul class="footer-list">
             <li>USGS — earthquakes</li>
-            <li>Open-Meteo — weather &amp; air</li>
-            <li>WhereTheISS.at — orbit</li>
+            <li>Open-Meteo — weather, air &amp; city search</li>
+            <li>WhereTheISS.at — orbital</li>
+            <li>GeoNames via Open-Meteo — city database</li>
           </ul>
         </div>
         <div>
-          <p class="footer-heading">Built with</p>
+          <p class="footer-heading">Colophon</p>
           <ul class="footer-list">
-            <li>HTML · CSS · JavaScript</li>
+            <li>Fraunces · Archivo · Plex Mono</li>
+            <li>One theme — Night: dark ink &amp; amber</li>
             <li>Leaflet 1.9.4 — the only library</li>
-            <li>One dark theme</li>
+            <li>Inline SVG symbols throughout</li>
           </ul>
         </div>
       </div>
       <p class="footer-bottom">
-        Everything on this page is fetched in your browser and nothing is
-        stored. Imagery © Google.
+        Live data from public APIs — nothing is stored, everything is
+        fetched in your browser. Maps © Leaflet · Imagery © Google.
       </p>
     </div>
   </footer>
 
-  <!-- cities.js must load before weather.js, which reads CITIES. -->
-  <script src="cities.js"></script>
-  <script src="common.js"></script>
-  <script src="weather.js"></script>
+  <!-- Location: no popup of ours — js/location.js fires an instant IP lookup
+       at once and shows the browser's OWN geolocation prompt in
+       parallel; denial simply keeps the IP fix. -->
+
+  <!-- cities-data.js is the offline half of the city search: a plain
+       <script> tag (no fetching, no parsing) that takes over whenever
+       the live GeoNames API cannot be reached, and keeps the picker
+       alive on double-clicked file:// pages. It must load BEFORE
+       js/cities.js boots. -->
+  <!-- No Leaflet on this page — just the plain scripts below, in one
+       fixed order: one shared global scope, no imports, no build step.
+       The bootstrap at the end of js/app.js runs the menu + location
+       flow, then the page module registered in TERRALIVE_PAGES. -->
+  <script src="cities-data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/weather-lookup.js"></script>
+  <script src="js/location.js"></script>
+  <script src="js/cities.js"></script>
+  <script src="js/pages/weather.js"></script>
 </body>
 </html>

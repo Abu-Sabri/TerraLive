@@ -1,227 +1,268 @@
 <!DOCTYPE html>
-<!-- =========================================================
-     TerraLive — index.html  (Home)
-
-     The landing page. It shows a clock and three live
-     summaries, each fetched from a public API by home.js.
-     ========================================================= -->
+<!-- =====================================================================
+     TERRALIVE — live planetary data
+     Page   : index.html  (Home — landing dashboard)
+     Stack  : HTML5 + CSS3 + Vanilla JS (no Leaflet needed on this page)
+===================================================================== -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="TerraLive — earthquakes, weather and the International Space Station, live in your browser with plain HTML, CSS and JavaScript." />
-  <meta name="theme-color" content="#0C0E12" />
+  <meta name="description" content="TerraLive — earthquakes, weather, air quality and the ISS, streamed live into your browser from public APIs with plain HTML, CSS and JavaScript." />
+  <meta name="theme-color" content="#15181D" />
   <title>TerraLive — live planetary data</title>
 
-  <!-- The little circle in the browser tab. -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23E9B44C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E9B44C'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23D9A445' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23D9A445'/%3E%3C/svg%3E" />
 
-  <!-- Type. If the fonts can't load, the browser falls back
-       to the system font — the layout still holds. -->
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
 
-<body>
+<body data-page="home">
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand" href="index.html">Terra<span>Live</span></a>
-
-      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu"
-              aria-expanded="false" aria-controls="nav-links">
+      <a class="brand" href="index.html">
+        Terra<span class="brand-accent">Live</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
         <span></span><span></span><span></span>
       </button>
-
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html" class="active" aria-current="page">Home</a></li>
-        <li><a href="earthquakes.html">Seismic</a></li>
-        <li><a href="weather.html">Weather</a></li>
-        <li><a href="iss.html">Orbital</a></li>
-        <li><a href="about.html">About</a></li>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html"        class="nav-link active" aria-current="page">Home</a></li>
+        <li><a href="earthquakes.html" class="nav-link">Earthquakes</a></li>
+        <li><a href="weather.html"     class="nav-link">Weather</a></li>
+        <li><a href="iss.html"         class="nav-link">ISS</a></li>
+        <li><a href="about.html"       class="nav-link">About</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container page-enter">
 
     <noscript>
-      <p class="noscript">This dashboard loads its data with JavaScript. Please switch JavaScript on to use it.</p>
+      <p class="noscript-banner">
+        TerraLive streams live data with JavaScript — please enable it to use
+        this dashboard.
+      </p>
     </noscript>
 
     <!-- ============ HERO ============ -->
-    <section class="hero">
+    <section class="hero" aria-label="TerraLive introduction">
       <p class="eyebrow">Live planetary data · no frameworks · no API keys</p>
-      <h1 class="hero-title">The planet, <span>live.</span></h1>
-      <p class="hero-text">
-        Earthquakes as they are recorded, weather and air quality for cities
-        around the world, and the space station overhead — streamed into this
-        page from three public APIs by plain HTML, CSS and JavaScript.
+      <h1 class="hero-title">The planet, <span class="accent">live.</span></h1>
+      <p class="hero-tagline">
+        Earthquakes the moment they happen, weather and air quality for
+        cities worldwide, and the space station overhead — streamed into
+        your browser from three public APIs and mapped with nothing but
+        HTML, CSS and vanilla JavaScript.
       </p>
 
-      <!-- A clock running in two time zones, updated once a second -->
-      <div class="clock" aria-label="Current time">
+      <div class="hero-clock" aria-label="UTC and local time">
         <span class="clock-label">UTC</span>
-        <span class="clock-value" id="clock-utc">--:--:--</span>
+        <span class="clock-value" id="mission-clock">--:--:--</span>
+        <span class="clock-sep" aria-hidden="true">·</span>
         <span class="clock-label">Local</span>
-        <span class="clock-value local" id="clock-local">--:--:--</span>
+        <span class="clock-value clock-value--local" id="local-clock">--:--:--</span>
         <span class="clock-date" id="clock-date">—</span>
       </div>
 
       <div class="hero-actions">
         <a class="btn btn-primary" href="earthquakes.html">Open the seismic map</a>
-        <a class="btn" href="about.html">How it is built</a>
+        <a class="btn btn-ghost" href="about.html">About the project</a>
       </div>
     </section>
 
-    <!-- ============ THE THREE LIVE FEEDS ============ -->
-    <h2 class="section-label"><span class="num">01</span> Live feeds</h2>
+    <!-- ============ LIVE FEEDS ============ -->
+    <section aria-labelledby="nodes-heading">
+      <h2 class="section-label" id="nodes-heading"><span class="idx">01</span>Live feeds</h2>
 
-    <section class="feed-grid" aria-label="Live feeds">
-
-      <!-- 1. Earthquakes (live summary of the M2.5+ feed) -->
-      <a class="feed-card" href="earthquakes.html">
-        <div class="feed-top">
-          <span class="feed-no">01 · Seismic</span>
-          <span class="pill is-loading" id="pill-quakes">loading</span>
-        </div>
-        <h3 class="feed-title">Where the ground moved</h3>
-        <div class="feed-row">
-          <span class="feed-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" opacity="0.55" />
-              <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-            </svg>
-          </span>
-          <div>
-            <div class="feed-value" id="home-quakes">—</div>
-            <div class="feed-note" id="home-quakes-note">fetching the USGS feed…</div>
+      <div class="node-grid">
+        <a class="node-card" href="earthquakes.html">
+          <div class="node-head">
+            <span class="node-no"><b>01</b> · Earthquakes</span>
+            <span class="status-pill syncing" id="status-quake"><span class="dot"></span><span class="status-text">Syncing</span></span>
           </div>
-        </div>
-      </a>
-
-      <!-- 2. Weather (Manama, the city at the top of cities.js) -->
-      <a class="feed-card" href="weather.html">
-        <div class="feed-top">
-          <span class="feed-no">02 · Atmospheric</span>
-          <span class="pill is-loading" id="pill-weather">loading</span>
-        </div>
-        <h3 class="feed-title">Weather &amp; air quality</h3>
-        <div class="feed-row">
-          <span class="feed-icon" id="home-weather-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <circle cx="12" cy="12" r="4.5" />
-            </svg>
-          </span>
-          <div>
-            <div class="feed-value" id="home-weather">—</div>
-            <div class="feed-note" id="home-weather-note">fetching Open-Meteo…</div>
+          <h3 class="node-title">Where the ground moved</h3>
+          <p class="node-desc">
+            Every earthquake the USGS recorded in the last 24 hours, drawn to
+            scale by magnitude. Click any circle on the map for the full
+            readout.
+          </p>
+          <!-- Earthquake node glyph: an epicentre reading. -->
+          <div class="node-wx-row">
+            <span class="node-glyph" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="22" class="ng-stroke"/>
+                <circle cx="32" cy="32" r="14" class="ng-stroke ng-dim"/>
+                <circle cx="32" cy="32" r="4.5" class="ng-fill"/>
+              </svg>
+            </span>
+            <div>
+              <div class="node-stat" id="stat-quake">—</div>
+              <div class="node-stat-sub" id="stat-quake-sub">fetching live data…</div>
+            </div>
           </div>
-        </div>
-      </a>
+          <span class="node-foot">Open →</span>
+        </a>
 
-      <!-- 3. The space station -->
-      <a class="feed-card" href="iss.html">
-        <div class="feed-top">
-          <span class="feed-no">03 · Orbital</span>
-          <span class="pill is-loading" id="pill-iss">loading</span>
-        </div>
-        <h3 class="feed-title">The ISS, overhead</h3>
-        <div class="feed-row">
-          <span class="feed-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <ellipse cx="12" cy="12" rx="9.5" ry="5" transform="rotate(-20 12 12)" />
-              <circle cx="12" cy="12" r="3" /><circle cx="18" cy="7" r="1.2" fill="currentColor" />
-            </svg>
-          </span>
-          <div>
-            <div class="feed-value" id="home-iss">—</div>
-            <div class="feed-note" id="home-iss-note">acquiring a fix…</div>
+        <a class="node-card" href="weather.html">
+          <div class="node-head">
+            <span class="node-no"><b>02</b> · Weather</span>
+            <span class="status-pill syncing" id="status-wx"><span class="dot"></span><span class="status-text">Syncing</span></span>
           </div>
-        </div>
-      </a>
+          <h3 class="node-title">Weather &amp; air quality</h3>
+          <p class="node-desc">
+            Temperature, wind, pressure and the US air-quality index for
+            your own location or any city on Earth — straight from
+            Open-Meteo's free API, no key required.
+          </p>
+          <!-- Weather node glyph: painted live by js/pages/home.js from the
+               current weather code — sun, cloud, rain, whatever is real. -->
+          <div class="node-wx-row">
+            <div class="node-wx-icon" id="wx-home-icon" role="img" aria-label="Current weather symbol"></div>
+            <div>
+              <div class="node-stat" id="stat-wx">—</div>
+              <div class="node-stat-sub" id="stat-wx-sub">fetching live data…</div>
+            </div>
+          </div>
+          <span class="node-foot">Open →</span>
+        </a>
+
+        <a class="node-card" href="iss.html">
+          <div class="node-head">
+            <span class="node-no"><b>03</b> · ISS</span>
+            <span class="status-pill syncing" id="status-iss"><span class="dot"></span><span class="status-text">Syncing</span></span>
+          </div>
+          <h3 class="node-title">The ISS, overhead</h3>
+          <p class="node-desc">
+            Position, speed and altitude of the International Space Station,
+            re-fixed every five seconds, with its ground trail drawn behind
+            it on the map.
+          </p>
+          <!-- ISS node glyph: a station on its inclined orbit. -->
+          <div class="node-wx-row">
+            <span class="node-glyph" aria-hidden="true">
+              <svg viewBox="0 0 64 64">
+                <ellipse cx="32" cy="32" rx="23" ry="12" class="ng-stroke" transform="rotate(-18 32 32)"/>
+                <circle cx="32" cy="32" r="8.5" class="ng-stroke"/>
+                <circle cx="32" cy="32" r="3.5" class="ng-fill"/>
+                <circle cx="46.5" cy="19" r="3" class="ng-fill"/>
+              </svg>
+            </span>
+            <div>
+              <div class="node-stat" id="stat-iss">—</div>
+              <div class="node-stat-sub" id="stat-iss-sub">fetching live data…</div>
+            </div>
+          </div>
+          <span class="node-foot">Open →</span>
+        </a>
+      </div>
+
+      <!-- Strongest event of the last 24 h — painted by js/pages/home.js -->
+      <aside class="quake-callout" id="home-quake-callout" hidden>
+        <span class="qc-mag" id="qc-mag">M —</span>
+        <span class="qc-body">
+          <b class="qc-place" id="qc-place">awaiting data…</b>
+          <span class="qc-meta" id="qc-meta">strongest event · last 24 h</span>
+        </span>
+        <a class="qc-link" href="earthquakes.html">View on the seismic map →</a>
+      </aside>
     </section>
 
-    <!-- The strongest earthquake of the day, filled in by home.js -->
-    <aside class="callout" id="home-callout" hidden>
-      <span class="callout-mag" id="callout-mag">M —</span>
-      <span class="callout-body">
-        <b class="callout-place" id="callout-place">—</b>
-        <span class="callout-meta" id="callout-meta">strongest event in the last 24 hours</span>
-      </span>
-      <a class="btn btn-small" href="earthquakes.html">See it on the map</a>
-    </aside>
+    <!-- ============ SESSION LOG ============ -->
+    <section aria-labelledby="terminal-heading">
+      <h2 class="section-label" id="terminal-heading"><span class="idx">02</span>Session log</h2>
 
-    <!-- ============ HOW IT WORKS ============ -->
-    <h2 class="section-label"><span class="num">02</span> How a live page works</h2>
-
-    <section class="steps">
-      <div class="step">
-        <p class="step-num">STEP 1</p>
-        <h3>Ask for the data</h3>
-        <p>One line of JavaScript — <code>fetch(url)</code> — downloads the newest
-           numbers from the API. No server of our own is involved.</p>
-      </div>
-      <div class="step">
-        <p class="step-num">STEP 2</p>
-        <h3>Read the JSON</h3>
-        <p>The reply arrives as JSON: a plain text description of objects and
-           lists. <code>response.json()</code> turns it into JavaScript values.</p>
-      </div>
-      <div class="step">
-        <p class="step-num">STEP 3</p>
-        <h3>Write it on the page</h3>
-        <p>The values are put into elements that already exist in the HTML, so
-           the browser only repaints the text that changed.</p>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="terminal-title">Session log — newest first</span>
+          <button class="btn btn-ghost btn-small" id="home-resync">Refresh</button>
+        </div>
+        <ul class="terminal-body" id="terminal-log" aria-live="polite"></ul>
       </div>
     </section>
 
-    <a class="text-link" href="about.html">Read how each page is put together →</a>
-
+    <!-- ============ UNDER THE HOOD ============ -->
+    <section class="home-brief" aria-labelledby="brief-heading">
+      <h2 class="section-label" id="brief-heading"><span class="idx">03</span>Under the hood</h2>
+      <div class="panel brief-panel">
+        <p>
+          TerraLive was built to prove that a live, updating dashboard needs
+          nothing more than the web's own building blocks. Every number on
+          this page is fetched at runtime from free, public APIs — USGS,
+          Open-Meteo and WhereTheISS.at — with the native
+          <code>fetch()</code> method, parsed as JSON and written into the DOM
+          with plain JavaScript.
+        </p>
+        <p>
+          The whole project is a handful of files: five HTML pages, one
+          shared stylesheet and nine small, focused JavaScript
+          files — every named place on Earth is one keystroke away
+          through a live geocoding search. Small enough to read in an
+          afternoon — which is exactly the point.
+        </p>
+        <a class="text-link" href="about.html">Read the full architecture &amp; API directory →</a>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div>
-          <p class="footer-title">Terra<span>Live</span></p>
+        <div class="footer-brand">
+          <p class="footer-title">Terra<span class="brand-accent">Live</span></p>
           <p class="footer-blurb">
-            A small live dashboard built from the web's own building blocks —
-            hand-written HTML, CSS and JavaScript. No frameworks, no build
-            step, no API keys.
+            A live planetary dashboard built from the web's own building
+            blocks — hand-written HTML, CSS and JavaScript, no frameworks,
+            no build step, no API keys.
           </p>
         </div>
         <div>
           <p class="footer-heading">Data</p>
           <ul class="footer-list">
             <li>USGS — earthquakes</li>
-            <li>Open-Meteo — weather &amp; air</li>
-            <li>WhereTheISS.at — orbit</li>
+            <li>Open-Meteo — weather, air &amp; city search</li>
+            <li>WhereTheISS.at — orbital</li>
+            <li>GeoNames via Open-Meteo — city database</li>
           </ul>
         </div>
         <div>
-          <p class="footer-heading">Built with</p>
+          <p class="footer-heading">Colophon</p>
           <ul class="footer-list">
-            <li>HTML · CSS · JavaScript</li>
+            <li>Fraunces · Archivo · Plex Mono</li>
+            <li>One theme — Night: dark ink &amp; amber</li>
             <li>Leaflet 1.9.4 — the only library</li>
-            <li>One dark theme</li>
+            <li>Inline SVG symbols throughout</li>
           </ul>
         </div>
       </div>
       <p class="footer-bottom">
-        Everything on this page is fetched in your browser and nothing is
-        stored. Imagery © Google.
+        Live data from public APIs — nothing is stored, everything is
+        fetched in your browser. Maps © Leaflet · Imagery © Google.
       </p>
     </div>
   </footer>
 
-  <!-- cities.js holds the city list (only the weather page really
-       needs it, but the home card shows Manama from it too). -->
-  <script src="cities.js"></script>
-  <script src="common.js"></script>
-  <script src="home.js"></script>
+  <!-- Location: no popup of ours — js/location.js fires an instant IP lookup
+       at once and shows the browser's OWN geolocation prompt in
+       parallel; denial simply keeps the IP fix. -->
+
+  <!-- The home page needs no Leaflet — just the plain scripts below,
+       in one fixed order: one shared global scope, no imports, no
+       build step, works on file:// pages too. Each page loads only
+       what it needs; the bootstrap at the end of js/app.js runs the
+       menu + location flow, then the page module registered in
+       TERRALIVE_PAGES. -->
+  <script src="js/app.js"></script>
+  <script src="js/weather-lookup.js"></script>
+  <script src="js/location.js"></script>
+  <script src="js/pages/home.js"></script>
 </body>
 </html>

@@ -1,340 +1,563 @@
 <!DOCTYPE html>
-<!-- =========================================================
-     TerraLive — about.html
-
-     The written part of the project: what each file does,
-     which APIs are used, how a live page works, and short
-     answers to the questions a tutor is likely to ask.
-     ========================================================= -->
+<!-- =====================================================================
+     TERRALIVE — live planetary data
+     Page   : about.html  (Architecture & credits — fully static)
+===================================================================== -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="How TerraLive is built: five pages, three public APIs, plain HTML, CSS and JavaScript." />
-  <meta name="theme-color" content="#0C0E12" />
-  <title>TerraLive — About the project</title>
+  <meta name="description" content="How TerraLive works: the architecture, the APIs, the engineering decisions and the design system behind the site." />
+  <meta name="theme-color" content="#15181D" />
+  <title>TerraLive — About</title>
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23E9B44C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E9B44C'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23D9A445' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23D9A445'/%3E%3C/svg%3E" />
+
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
   <link rel="stylesheet" href="style.css" />
 </head>
 
-<body>
+<body data-page="about">
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand" href="index.html">Terra<span>Live</span></a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu"
-              aria-expanded="false" aria-controls="nav-links">
+      <a class="brand" href="index.html">
+        Terra<span class="brand-accent">Live</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
         <span></span><span></span><span></span>
       </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="earthquakes.html">Seismic</a></li>
-        <li><a href="weather.html">Weather</a></li>
-        <li><a href="iss.html">Orbital</a></li>
-        <li><a href="about.html" class="active" aria-current="page">About</a></li>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html"        class="nav-link">Home</a></li>
+        <li><a href="earthquakes.html" class="nav-link">Earthquakes</a></li>
+        <li><a href="weather.html"     class="nav-link">Weather</a></li>
+        <li><a href="iss.html"         class="nav-link">ISS</a></li>
+        <li><a href="about.html"       class="nav-link active" aria-current="page">About</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container page-enter">
 
-    <!-- ============ INTRO ============ -->
-    <section class="page-head">
-      <div>
-        <p class="eyebrow">04 · About</p>
-        <h1 class="page-title">How this was built</h1>
+    <!-- ============ PAGE HEADER + LEDE + FACTS ============
+         On wide screens the lede and the fact strip sit side by side,
+         so the header fills the available width. -->
+    <section class="page-header about-header">
+      <div class="about-header-copy">
+        <p class="eyebrow">Architecture &amp; credits</p>
+        <h1 class="page-title">About TerraLive</h1>
         <p class="lede">
-          TerraLive is a small live dashboard. It has five pages, one
-          stylesheet, four short JavaScript files and no server of its own —
-          every number on screen is downloaded straight into the browser.
+          TerraLive is a live planetary dashboard built from nothing but the
+          web's own building blocks — five HTML pages, one stylesheet, a
+          small set of plain scripts and a handful of keyless public
+          APIs. No frameworks, no build step, no API keys: open any page
+          and the data on it is minutes old.
+        </p>
+      </div>
+
+      <!-- By-the-numbers strip — the whole project at a glance. -->
+      <div class="fact-strip" role="list" aria-label="The project by the numbers">
+        <div class="fact-cell" role="listitem"><span class="fact-num">5</span><span class="fact-label">HTML pages</span></div>
+        <div class="fact-cell" role="listitem"><span class="fact-num">1</span><span class="fact-label">theme</span></div>
+        <div class="fact-cell" role="listitem"><span class="fact-num">1</span><span class="fact-label">stylesheet</span></div>
+        <div class="fact-cell" role="listitem"><span class="fact-num">9</span><span class="fact-label">JS files</span></div>
+        <div class="fact-cell" role="listitem"><span class="fact-num">0</span><span class="fact-label">dependencies</span></div>
+        <div class="fact-cell" role="listitem"><span class="fact-num">0</span><span class="fact-label">API keys</span></div>
+      </div>
+    </section>
+
+    <!-- ============ 01 · THE IDEA ============ -->
+    <section class="about-section prose" aria-labelledby="idea-heading">
+      <h2 class="section-label" id="idea-heading"><span class="idx">01</span>The idea</h2>
+      <div class="section-body section-body--flow">
+        <p>
+          Most dashboards pull their numbers from a private backend. TerraLive
+          does the opposite: every figure is fetched at runtime, in the
+          browser, from public APIs that anyone can call — the United States
+          Geological Survey for earthquakes, Open-Meteo for weather and air
+          quality, and "Where the ISS at?" for the space station. The page you
+          are reading is static HTML; the data never is.
+        </p>
+        <p>
+          That constraint shaped the whole design. Because the site is plain
+          files, it runs anywhere — a web host, a classroom laptop, or a
+          double-clicked folder — and because the APIs are free and keyless,
+          there is nothing to configure before it works. Everything you see is
+          the browser's own toolkit: <code>fetch()</code> for requests, the
+          DOM for rendering, CSS custom properties for theming, and not a
+          single dependency to install or update.
+        </p>
+        <p>
+          Even the city database is fetched, not shipped. The picker searches
+          the full GeoNames gazetteer live through Open-Meteo's geocoding API
+          — the same source the old multi-megabyte <code>cities.json</code>
+          files were cut from — so every named place on Earth is one
+          keystroke away while the site itself stays a few hundred
+          kilobytes. A bundled 308-place seed — every major Bahraini town
+          and village included — answers whenever the API cannot be reached.
+        </p>
+        <aside class="pullquote" aria-label="The system in one sentence">
+          Static pages, live data — the site never stores anything, it only
+          listens to three public feeds.
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ 02 · DATA FLOW ============ -->
+    <section class="about-section prose" aria-labelledby="flow-heading">
+      <h2 class="section-label" id="flow-heading"><span class="idx">02</span>Data flow</h2>
+      <div class="section-body section-body--flow">
+        <p>
+          Every page follows the same four steps. First, the bootstrap in
+          <code>js/app.js</code> reads <code>&lt;body data-page&gt;</code>
+          to decide which module to run. Second, that module builds an API URL from the CONFIG block at
+          the top of the file. Third, <code>fetchJSON()</code> performs the
+          request and parses the response. Fourth, a render function writes
+          the values into the page with <code>textContent</code> — safe
+          against any malformed data the feeds might send.
+        </p>
+        <p>
+          Knowing where you are is part of the flow, and it works without a
+          single dialog of our own: an IP lookup runs the instant a data page
+          opens (city-grade, keyless, permission-free), while the browser
+          shows its own native allow/deny prompt for a precise GPS fix. Allow
+          it and everything upgrades to street-level accuracy; deny it and
+          the IP fix simply carries on. Either way the weather page opens on
+          your own city within moments.
+        </p>
+        <p>
+          Failure is a design input, not an afterthought. Each feed has a
+          status pill that flips to <em>offline</em> on any error, with the
+          previous reading kept on screen and a Refresh button to retry. The
+          seismic and orbital modules guard against overlapping requests, and
+          the ISS tracker simply retries on the next five-second tick. A
+          rate-limited API or a dropped connection degrades the page
+          gracefully; it never leaves a blank panel behind.
+        </p>
+        <p>
+          Nothing is cached on a server, because there is no server. The only
+          state the site keeps is in your browser: your last location fix,
+          held in <code>localStorage</code> for six hours and never sent
+          anywhere. Clear the browser and TerraLive forgets you ever
+          visited.
         </p>
       </div>
     </section>
 
-    <p class="prose" style="margin-top:24px">
-      The aim was to show that "live data" does not need a big framework. A page
-      asks a public API for the newest numbers, receives them as JSON, and writes
-      them into elements that are already in the HTML. When the data is new, the
-      page simply repeats that cycle — once a second for the clock, every five
-      seconds for the space station, every five minutes for earthquakes.
-    </p>
-
-    <!-- ============ 01 · THE FILES ============ -->
-    <h2 class="section-label"><span class="num">01</span> The files</h2>
-
-    <section class="panel">
-      <table class="table">
-        <thead>
-          <tr><th>File</th><th>What it does</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>index.html<br />home.js</td>
-              <td>The landing page: a clock and three live summaries, one per API.</td></tr>
-          <tr><td>earthquakes.html<br />seismic.js</td>
-              <td>A Leaflet map of every earthquake in the last 24 hours, a filterable
-                  log and a count per hour.</td></tr>
-          <tr><td>weather.html<br />weather.js</td>
-              <td>Weather and air quality for one city, a 24-hour temperature chart and
-                  a seven-day outlook.</td></tr>
-          <tr><td>iss.html<br />iss.js</td>
-              <td>The space station's position, refreshed every five seconds, with its
-                  ground trail drawn on the map.</td></tr>
-          <tr><td>style.css</td>
-              <td>One stylesheet for all five pages. Every colour is a variable at
-                  the top, so the whole site can be re-coloured by editing a few lines.</td></tr>
-          <tr><td>common.js</td>
-              <td>Helpers shared by every page: <code>fetchJSON()</code>,
-                  <code>timeAgo()</code>, the weather icons and the map setup.</td></tr>
-          <tr><td>cities.js</td>
-              <td>A plain list of cities (name, latitude, longitude) for the weather
-                  picker. Adding a city is copy-and-paste.</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- ============ 02 · THE THREE APIS ============ -->
-    <h2 class="section-label"><span class="num">02</span> The three data sources</h2>
-
-    <section class="cards-3">
-      <div class="card">
-        <h3>USGS — earthquakes</h3>
-        <p class="mono">earthquake.usgs.gov</p>
-        <p>
-          A GeoJSON file containing every event of the last 24 hours. Each
-          feature has a magnitude, a place name, a time and coordinates with a
-          depth. Free, no key, updated every minute.
-        </p>
-      </div>
-      <div class="card">
-        <h3>Open-Meteo — weather &amp; air</h3>
-        <p class="mono">api.open-meteo.com</p>
-        <p>
-          Two endpoints: one for temperature, wind, pressure, UV and sunrise,
-          one for the US air-quality index and pollutant levels. You send a
-          latitude and longitude, you get back the forecast.
-        </p>
-      </div>
-      <div class="card">
-        <h3>Where the ISS at? — orbit</h3>
-        <p class="mono">api.wheretheiss.at</p>
-        <p>
-          One JSON object per request with the station's latitude, longitude,
-          altitude, speed and whether it is in sunlight. The page asks again
-          every five seconds.
-        </p>
+    <!-- ============ 03 · API DIRECTORY ============ -->
+    <section class="about-section" aria-labelledby="api-heading">
+      <h2 class="section-label" id="api-heading"><span class="idx">03</span>API directory</h2>
+      <div class="section-body">
+        <table class="data-table">
+          <thead>
+            <tr><th>Service</th><th>What it provides</th><th>Endpoint</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>USGS</td>
+              <td>Every earthquake of the past 24 hours (GeoJSON)</td>
+              <td class="mono">earthquake.usgs.gov/…/all_day.geojson</td>
+            </tr>
+            <tr>
+              <td>Open-Meteo — forecast</td>
+              <td>Current conditions + hourly temperature for any coordinate</td>
+              <td class="mono">api.open-meteo.com/v1/forecast</td>
+            </tr>
+            <tr>
+              <td>Open-Meteo — air quality</td>
+              <td>US + European AQI and six pollutant concentrations — CAMS model data</td>
+              <td class="mono">air-quality-api.open-meteo.com</td>
+            </tr>
+            <tr>
+              <td>Open-Meteo — geocoding</td>
+              <td>Live city search over the full GeoNames gazetteer, queried as you type</td>
+              <td class="mono">geocoding-api.open-meteo.com/v1/search</td>
+            </tr>
+            <tr>
+              <td>WhereTheISS.at</td>
+              <td>ISS position, altitude, velocity, visibility (5 s poll)</td>
+              <td class="mono">api.wheretheiss.at/v1/satellites/25544</td>
+            </tr>
+            <tr>
+              <td>IP + reverse geocoding</td>
+              <td>Where the visitor is: instant IP fix, and a place name for GPS coordinates</td>
+              <td class="mono">ipwho.is · geojs.io · BigDataCloud</td>
+            </tr>
+            <tr>
+              <td>Google hybrid tiles</td>
+              <td>Satellite imagery with place names, via Leaflet</td>
+              <td class="mono">mt1.google.com/vt/lyrs=y</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
-    <!-- ============ 03 · ONE DATA CYCLE ============ -->
-    <h2 class="section-label"><span class="num">03</span> One data cycle, in code</h2>
-
-    <section class="cards-2">
-      <div class="card">
-        <h3>Wait for the answer</h3>
-        <p style="margin-bottom:14px">
-          <code>async</code> tells JavaScript the function will wait for
-          something. <code>await</code> pauses only this function — the rest of
-          the page keeps running.
-        </p>
-<pre class="code-block"><span class="c">// common.js</span>
-<span class="k">async function</span> fetchJSON(url) {
-  <span class="k">const</span> response = <span class="k">await</span> fetch(url);
-  <span class="k">if</span> (!response.ok) <span class="k">throw new</span> Error("failed");
-  <span class="k">return</span> response.json();
-}</pre>
-      </div>
-
-      <div class="card">
-        <h3>Use the answer</h3>
-        <p style="margin-bottom:14px">
-          The station's numbers arrive as one object, so they are copied
-          straight into the elements that show them — no rebuilding of the page.
-        </p>
-<pre class="code-block"><span class="c">// iss.js</span>
-<span class="k">const</span> data = <span class="k">await</span> fetchJSON(API.iss);
-$("iss-lat").textContent =
-  formatLatLon(data.latitude, <span class="k">true</span>);
-$("iss-alt").textContent =
-  Math.round(data.altitude) + " km";</pre>
+    <!-- ============ 04 · ENGINEERING NOTES ============ -->
+    <section class="about-section" aria-labelledby="eng-heading">
+      <h2 class="section-label" id="eng-heading"><span class="idx">04</span>Engineering notes</h2>
+      <div class="section-body">
+        <div class="note-grid">
+          <div class="note-card">
+            <span class="note-idx" aria-hidden="true">E1</span>
+            <h3 class="note-title">The city picker searches the whole planet, live</h3>
+            <p>
+              Every keystroke (debounced to 220&nbsp;ms, two letters minimum)
+              queries Open-Meteo's geocoding endpoint — the GeoNames
+              gazetteer, millions of places — then re-ranks the hits
+              itself, because the API's own order favours big cities:
+              typing "Barbar" once put Barbara, Italy above
+              Bārbār, Bahrain. Accents are folded so
+              "salmabad" matches Salmābād, exact
+              names outrank prefixes, places in the visitor's own country
+              float to the top, and population is only a tiebreaker — so
+              local villages win. A sequence number discards late answers
+              from superseded queries, and the list never renders more
+              than twelve <code>&lt;option&gt;</code> nodes, so it stays
+              instant no matter how many places match.
+            </p>
+          </div>
+          <div class="note-card">
+            <span class="note-idx" aria-hidden="true">E2</span>
+            <h3 class="note-title">Millions of cities without shipping them</h3>
+            <p>
+              The old plan was to bundle the data: a JSON array of every
+              named place on Earth is ~350&nbsp;MB of text, and
+              <code>JSON.parse</code> would turn it into 1.5–3&nbsp;GB of
+              JavaScript objects. The answer is simpler now: search
+              remotely, ship nothing. The whole gazetteer stays on the
+              API's side of the wire, and the site never carries it.
+            </p>
+          </div>
+          <div class="note-card">
+            <span class="note-idx" aria-hidden="true">E3</span>
+            <h3 class="note-title">Offline, the picker still works</h3>
+            <p>
+              Live search is primary; the bundled seed only wakes when the
+              API cannot be reached. Browsers block <code>fetch()</code> on
+              double-clicked <code>file://</code> pages, so the seed exists
+              as a plain <code>&lt;script&gt;</code> tag that parses
+              everywhere, and ten hard-coded cities remain behind it as a
+              final fallback — so even a missing file leaves the picker
+              usable.
+            </p>
+          </div>
+          <div class="note-card">
+            <span class="note-idx" aria-hidden="true">E4</span>
+            <h3 class="note-title">Location with zero dialogs of our own</h3>
+            <p>
+              No "Where are you?" popup stands between a visitor and the
+              data. An IP lookup resolves the city the moment a page opens;
+              the browser's own native prompt offers the GPS upgrade in
+              parallel. Allowed, the coordinates are reverse-geocoded to a
+              place name and every page upgrades; denied, the IP fix simply
+              stays — no retry loop, no nagging. The last fix is remembered
+              for six hours, so repeat visits start instantly and silently.
+            </p>
+          </div>
+          <div class="note-card">
+            <span class="note-idx" aria-hidden="true">E5</span>
+            <h3 class="note-title">One palette, painted from two places</h3>
+            <p>
+              Earthquake circles, AQI categories and the ISS trail are
+              painted straight from JavaScript, which cannot read CSS
+              variables from inline styles. The single Night theme
+              therefore lives twice by design: once as CSS custom
+              properties in <code>style.css</code>, once as a matching
+              literal palette in <code>js/app.js</code> — one source
+              of truth per medium, and nothing to re-render on a switch
+              that no longer exists.
+            </p>
+          </div>
+          <div class="note-card">
+            <span class="note-idx" aria-hidden="true">E6</span>
+            <h3 class="note-title">The ground track never tears at the date line</h3>
+            <p>
+              The station crosses the ±180° meridian every 45 minutes or so;
+              a naive trail would snap into a horizontal streak across the
+              whole map. Every fix is unwrapped against the one before it so
+              the trail, the marker and the footprint all live on the same
+              world copy, and <code>worldCopyJump</code> hands the camera
+              over seamlessly. The trail is backfilled from the positions
+              endpoint across the last 90 minutes — about one full orbit —
+              then fades into the past as new fixes arrive.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <p class="note">
-      <code>try / catch</code> wraps every request: if the API is unreachable the
-      page shows "offline" in the status pill instead of going blank.
-    </p>
-
-    <!-- ============ 04 · QUESTIONS ============ -->
-    <h2 class="section-label"><span class="num">04</span> Questions, answered</h2>
-
-    <section class="faq">
-      <details open>
-        <summary>Where does the data come from?</summary>
-        <p>
-          Three public APIs, all free and keyless: USGS for earthquakes,
-          Open-Meteo for weather and air quality, and WhereTheISS.at for the
-          station. The addresses are all listed at the top of
-          <code>common.js</code> in one object called <code>API</code>.
-        </p>
-      </details>
-      <details>
-        <summary>Why is there no backend?</summary>
-        <p>
-          Because these APIs send the header
-          <code>Access-Control-Allow-Origin</code>, which allows a browser to
-          call them directly. So the browser is the client <em>and</em> the
-          thing that draws the page — no PHP, Node or database is involved.
-        </p>
-      </details>
-      <details>
-        <summary>How does the page update itself?</summary>
-        <p>
-          Two timers. <code>setInterval(tick, 1000)</code> redraws the clock
-          once a second, and <code>setInterval(fetchISS, 5000)</code> asks for a
-          new position every five seconds. The earthquake feed is reloaded every
-          five minutes. Each tick replaces text, not the whole page — which is
-          why nothing flickers.
-        </p>
-      </details>
-      <details>
-        <summary>How are the earthquakes drawn on the map?</summary>
-        <p>
-          Leaflet is the only library used. For each event we create a
-          <code>L.circleMarker</code> at its coordinates. Its radius comes from
-          the magnitude and its colour from the same number, so the strongest
-          events are the biggest and brightest.
-        </p>
-      </details>
-      <details>
-        <summary>Why do the filter buttons not lose any data?</summary>
-        <p>
-          The full list is stored once in the <code>quakes</code> array.
-          Filtering uses <code>.filter()</code> and sorting uses
-          <code>.sort()</code>, both of which return a <em>new</em> array. The
-          original list is never touched, so pressing "ALL" brings everything
-          back instantly without another download.
-        </p>
-      </details>
-      <details>
-        <summary>What happens when the internet is down?</summary>
-        <p>
-          Every request sits inside <code>try / catch</code>. If it fails, the
-          status pill turns red and says "offline", the weather page shows a red
-          banner, and in the worst case the map area says that the map library has to come
-          from a CDN. Nothing white-screens.
-        </p>
-      </details>
-      <details>
-        <summary>How is the city list handled?</summary>
-        <p>
-          <code>cities.js</code> holds about 280 places as plain objects. The
-          search box is an <code>&lt;input list="city-options"&gt;</code>
-          connected to a <code>&lt;datalist&gt;</code>: the browser itself
-          provides the matching drop-down, so the JavaScript only has to find the
-          chosen name in the array and fetch that city's weather.
-        </p>
-      </details>
-      <details>
-        <summary>How long is the code?</summary>
-        <p>
-          Roughly 1,200 lines of CSS and 1,000 lines of JavaScript, comments
-          included. The longest single function is under 30 lines, and every
-          file starts with a note saying what it is for.
-        </p>
-      </details>
+    <!-- ============ 05 · TECHNOLOGY STACK ============ -->
+    <section class="about-section" aria-labelledby="stack-heading">
+      <h2 class="section-label" id="stack-heading"><span class="idx">05</span>Technology stack</h2>
+      <div class="section-body">
+        <ul class="stack-list">
+          <li><strong>HTML5 + CSS3 + vanilla JavaScript</strong> — no frameworks, no build step, no dependencies to update.</li>
+          <li><strong>Leaflet 1.9.4</strong> — the only library, loaded from a CDN on the two map pages.</li>
+          <li><strong>Live GeoNames search</strong> — the full gazetteer via Open-Meteo's keyless geocoding API, with a bundled 308-place offline seed behind it.</li>
+          <li><strong>CSS custom properties</strong> — the entire colour system is tokens on <code>:root</code>, mirrored by a small JavaScript palette for script-painted artwork.</li>
+          <li><strong>Hand-drawn SVG symbols</strong> — the weather icons, node glyphs and favicon are inline SVG, coloured by the same tokens.</li>
+          <li><strong>Google Fonts</strong> — Fraunces, Archivo and IBM Plex Mono, loaded with one link.</li>
+          <li><strong>Nine plain JavaScript files</strong> — a shared foundation (<code>js/app.js</code>: config, helpers, palette, menu, bootstrap) plus location, city search, weather lookup, and one small file per page; every page loads only what it needs, straight from a folder you can read.</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- ============ 05 · LIMITS ============ -->
-    <h2 class="section-label"><span class="num">05</span> Limits of the project</h2>
-
-    <section class="cards-2">
-      <div class="card">
-        <h3>It needs a connection</h3>
-        <p>
-          Open the folder with a double-click and the layout still works, but
-          the numbers need the APIs and the map needs the Leaflet files from a
-          CDN. Serving the folder over HTTP (or putting it online) is the
-          smoothest way to show it.
-        </p>
-      </div>
-      <div class="card">
-        <h3>Earthquakes are not instant</h3>
-        <p>
-          The USGS feed is a summary that updates about once a minute, so a very
-          fresh event can take a moment to appear. That is the data source, not
-          the page.
-        </p>
-      </div>
-      <div class="card">
-        <h3>Air quality is a model</h3>
-        <p>
-          Open-Meteo's air-quality figures are modelled from monitoring stations,
-          not measured at your street. The category labels follow the official US
-          AQI bands.
-        </p>
-      </div>
-      <div class="card">
-        <h3>Nothing is stored</h3>
-        <p>
-          There is no database and no <code>localStorage</code>: reload the page
-          and it asks the APIs again. That keeps the project easy to reason about
-          — the page is a view of the data, nothing more.
+    <!-- ============ 06 · DESIGN NOTES ============ -->
+    <section class="about-section" aria-labelledby="design-heading">
+      <h2 class="section-label" id="design-heading"><span class="idx">06</span>Design notes</h2>
+      <div class="section-body">
+        <div class="theme-cards">
+          <div class="theme-card">
+            <div class="theme-card-swatch" aria-hidden="true">
+              <span style="background:#15181D"></span>
+              <span style="background:#1C2128"></span>
+              <span style="background:#D9A445"></span>
+              <span style="background:#ECE9E1"></span>
+            </div>
+            <div class="theme-card-body">
+              <h3>Night <span class="mono dim">· the one theme</span></h3>
+              <p>
+                Deep ink surfaces, warm amber accent, serif display type
+                and a faint starfield dot grid — the quiet skin, and the
+                only one. Maps sit on darker plates still, because
+                satellite imagery lives there; text sits on the lighter
+                raised papers for comfortable reading.
+              </p>
+            </div>
+          </div>
+        </div>
+        <p class="prose" style="margin-top:16px">
+          Readability comes first: body copy is set at 17&nbsp;px with
+          generous leading, nothing anywhere is smaller than
+          12&nbsp;px, and every text colour clears WCAG AAA contrast on
+          its surface. A visible <code>:focus-visible</code> ring serves
+          keyboard users, <code>prefers-reduced-motion</code> stills every
+          animation, and the navigation says
+          <em>Earthquakes, Weather, ISS</em> in plain words rather than
+          jargon. One theme, tuned well, beats three tuned half-way.
         </p>
       </div>
     </section>
 
-    <!-- ============ CREDITS ============ -->
-    <h2 class="section-label"><span class="num">06</span> Credits</h2>
+    <!-- ============ 07 · WHAT'S NEW ============ -->
+    <section class="about-section" aria-labelledby="whatsnew-heading">
+      <h2 class="section-label" id="whatsnew-heading"><span class="idx">07</span>What's new in this edition</h2>
+      <div class="section-body">
+        <div class="whatsnew-grid">
+          <div class="wn-item">
+            <h3>Ink you can read</h3>
+            <p>
+              Every text colour now clears WCAG AAA (7:1) contrast on
+              every surface, the smallest labels grew to 12&nbsp;px, and
+              the air-quality panel says plainly that it shows CAMS
+              model estimates — with honest handling for missing
+              readings and off-scale AQI numbers.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>A codebase you can read</h3>
+            <p>
+              Nine plain files with obvious jobs — a shared foundation
+              (<code>app.js</code>), then location, cities, weather
+              lookup and one file per page. Nothing to build, nothing to
+              configure; every page loads only what it needs.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>Villages rank like cities</h3>
+            <p>
+              Search results are re-ranked client-side: accents fold
+              ("salmabad" finds Salmābād), exact matches lead, and places
+              in the visitor's own country float to the top — so
+              Barbar and Salmabad sit above their foreign namesakes.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>A readability pass</h3>
+            <p>
+              17&nbsp;px body text, a 12&nbsp;px floor for the smallest
+              labels, brighter ink on the dark surfaces, plain-English
+              navigation and bigger tap targets throughout.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>Live planet-wide city search</h3>
+            <p>
+              The picker now queries the GeoNames gazetteer through
+              Open-Meteo's keyless geocoding API as you type — every named
+              place on Earth, with nothing shipped and the bundled seed as
+              the offline fallback.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>Zero-dialog location</h3>
+            <p>
+              An instant IP fix centres every page the moment it opens; the
+              browser's own native prompt offers the precise GPS upgrade.
+              Deny it and the IP fix simply stays — no popup of ours
+              anywhere.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>The page opens on you</h3>
+            <p>
+              The weather dashboard now loads straight onto the visitor's
+              own city, and the seismic map flies there once — the GPS fix
+              refines it in place when allowed.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>A full-width About page</h3>
+            <p>
+              A two-rail editorial layout on desktop: the section labels
+              ride a sticky left rail while body copy, tables and cards
+              take the full width, in two comfortable columns.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>One focused theme</h3>
+            <p>
+              Night is now the only theme: every colour, every size and
+              every contrast ratio tuned for it alone, with the Dawn and
+              Neon skins retired.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>A seven-day outlook</h3>
+            <p>
+              On the weather page, plus a live wind dial, sunrise and
+              sunset with day length, and the moon phase computed in the
+              browser.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>Night-tinted hourly chart</h3>
+            <p>
+              With a high / low / mean summary row and day-night marks under
+              each bar.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>Seismic pulse</h3>
+            <p>
+              A 24-hour profile of the feed by magnitude and by hour, a
+              sortable event log, and popups that carry felt-report counts
+              and the tsunami flag.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>A real ground track on the orbital page</h3>
+            <p>
+              A station-shaped marker with a radar ping, a fading trail
+              backfilled from the last 90 minutes of positions, a footprint
+              circle that follows the live fixes, and a range-from-you
+              readout.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>A dual clock and a coded session log</h3>
+            <p>
+              UTC + local + date, a strongest-event callout, and colour-coded
+              log lines on the home page.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>Less, on purpose</h3>
+            <p>
+              The optional binary city index, its compactor tool and the
+              dead-weight files are gone: search runs on the live API,
+              the bundled seed is the only fallback, and ten files do
+              the whole job.
+            </p>
+          </div>
+          <div class="wn-item">
+            <h3>Skip-to-content links</h3>
+            <p>
+              And tighter focus states across every page.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <p class="prose">
-      Earthquake data: USGS Earthquake Hazards Program · Weather and air quality:
-      Open-Meteo · ISS telemetry: Where the ISS at? · Maps: Leaflet with Google
-      hybrid satellite tiles · Type: Inter and
-      JetBrains Mono · Icons: drawn as inline SVG in this project.
-    </p>
+    <!-- ============ 08 · COLOPHON & CREDITS ============ -->
+    <section class="about-section" aria-labelledby="credits-heading">
+      <h2 class="section-label" id="credits-heading"><span class="idx">08</span>Colophon &amp; credits</h2>
+      <div class="section-body">
+        <table class="data-table">
+          <thead>
+            <tr><th>Component</th><th>Source</th><th class="mono">Scale</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="mono">index.html</td><td>Home — landing dashboard</td><td class="mono">—</td></tr>
+            <tr><td class="mono">earthquakes.html</td><td>Earthquakes — USGS live map</td><td class="mono">—</td></tr>
+            <tr><td class="mono">weather.html</td><td>Weather — Open-Meteo panels &amp; chart</td><td class="mono">—</td></tr>
+            <tr><td class="mono">iss.html</td><td>ISS tracker — WhereTheISS.at telemetry</td><td class="mono">—</td></tr>
+            <tr><td class="mono">style.css</td><td>One shared stylesheet, one theme</td><td class="mono" id="colophon-css-lines">~2,400 lines</td></tr>
+            <tr><td class="mono">js/ — 8 files</td><td>app · location · cities · weather-lookup + one page module each</td><td class="mono" id="colophon-js-lines">~2,480 lines</td></tr>
+            <tr><td class="mono">cities-data.js</td><td>GeoNames offline seed — the offline half of the live city search</td><td class="mono">live search via Open-Meteo · 308-place seed</td></tr>
+          </tbody>
+        </table>
+        <p class="map-note">
+          Earthquake data: USGS Earthquake Hazards Program · Weather &amp; air
+          quality: Open-Meteo · ISS telemetry: WhereTheISS.at · City search:
+          the GeoNames gazetteer live via Open-Meteo's geocoding API,
+          re-ranked client-side, with a bundled offline seed · Maps:
+          Leaflet with Google hybrid satellite imagery · Type: Fraunces,
+          Archivo &amp; IBM Plex Mono.
+        </p>
+      </div>
+    </section>
 
   </main>
 
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div>
-          <p class="footer-title">Terra<span>Live</span></p>
+        <div class="footer-brand">
+          <p class="footer-title">Terra<span class="brand-accent">Live</span></p>
           <p class="footer-blurb">
-            A small live dashboard built from the web's own building blocks —
-            hand-written HTML, CSS and JavaScript. No frameworks, no build
-            step, no API keys.
+            A live planetary dashboard built from the web's own building
+            blocks — hand-written HTML, CSS and JavaScript, no frameworks,
+            no build step, no API keys.
           </p>
         </div>
         <div>
           <p class="footer-heading">Data</p>
           <ul class="footer-list">
             <li>USGS — earthquakes</li>
-            <li>Open-Meteo — weather &amp; air</li>
-            <li>WhereTheISS.at — orbit</li>
+            <li>Open-Meteo — weather, air &amp; city search</li>
+            <li>WhereTheISS.at — orbital</li>
+            <li>GeoNames via Open-Meteo — city database</li>
           </ul>
         </div>
         <div>
-          <p class="footer-heading">Built with</p>
+          <p class="footer-heading">Colophon</p>
           <ul class="footer-list">
-            <li>HTML · CSS · JavaScript</li>
+            <li>Fraunces · Archivo · Plex Mono</li>
+            <li>One theme — Night: dark ink &amp; amber</li>
             <li>Leaflet 1.9.4 — the only library</li>
-            <li>One dark theme</li>
+            <li>Inline SVG symbols throughout</li>
           </ul>
         </div>
       </div>
       <p class="footer-bottom">
-        Everything on this page is fetched in your browser and nothing is
-        stored. Imagery © Google.
+        Live data from public APIs — nothing is stored, everything is
+        fetched in your browser. Maps © Leaflet · Imagery © Google.
       </p>
     </div>
   </footer>
 
-  <script src="common.js"></script>
+  <!-- A fully static page — js/app.js runs the mobile menu and the
+       bootstrap, and that is all this page needs: no location flow,
+       no city database, no page module. -->
+  <script src="js/app.js"></script>
 </body>
 </html>

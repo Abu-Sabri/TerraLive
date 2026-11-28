@@ -1,193 +1,215 @@
 <!DOCTYPE html>
-<!-- =========================================================
-     TerraLive — earthquakes.html  (Seismic)
-
-     Every earthquake the USGS recorded in the last 24 hours,
-     drawn on a Leaflet map by seismic.js.
-     ========================================================= -->
+<!-- =====================================================================
+     TERRALIVE — live planetary data
+     Page   : earthquakes.html  (Earthquakes — live USGS earthquake map)
+     Stack  : HTML5 + CSS3 + Vanilla JS + Leaflet (CDN)
+     Data   : USGS all_day GeoJSON feed (every quake, last 24 hours)
+===================================================================== -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Every earthquake recorded by the USGS in the past 24 hours, live on an interactive map." />
-  <meta name="theme-color" content="#0C0E12" />
-  <title>TerraLive — Seismic</title>
+  <meta name="theme-color" content="#15181D" />
+  <title>TerraLive — Earthquakes</title>
 
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23E9B44C' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23E9B44C'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%23D9A445' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23D9A445'/%3E%3C/svg%3E" />
+
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=IBM+Plex+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet's own stylesheet, then ours (ours comes last so it wins). -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <link rel="stylesheet" href="style.css" />
 </head>
 
-<body>
+<body data-page="seismic">
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
 
   <header class="site-header">
     <nav class="navbar container" aria-label="Main navigation">
-      <a class="brand" href="index.html">Terra<span>Live</span></a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu"
-              aria-expanded="false" aria-controls="nav-links">
+      <a class="brand" href="index.html">
+        Terra<span class="brand-accent">Live</span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
         <span></span><span></span><span></span>
       </button>
-      <ul class="nav-links" id="nav-links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="earthquakes.html" class="active" aria-current="page">Seismic</a></li>
-        <li><a href="weather.html">Weather</a></li>
-        <li><a href="iss.html">Orbital</a></li>
-        <li><a href="about.html">About</a></li>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html"        class="nav-link">Home</a></li>
+        <li><a href="earthquakes.html" class="nav-link active" aria-current="page">Earthquakes</a></li>
+        <li><a href="weather.html"     class="nav-link">Weather</a></li>
+        <li><a href="iss.html"         class="nav-link">ISS</a></li>
+        <li><a href="about.html"       class="nav-link">About</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="container">
+  <main id="main-content" class="container page-enter">
 
     <noscript>
-      <p class="noscript">This dashboard loads its data with JavaScript. Please switch JavaScript on to use it.</p>
+      <p class="noscript-banner">TerraLive streams live data with JavaScript — please enable it to use this dashboard.</p>
     </noscript>
 
     <!-- ============ PAGE HEADER ============ -->
-    <section class="page-head">
-      <div>
-        <p class="eyebrow">01 · Seismic · USGS feed</p>
-        <h1 class="page-title">Where the ground moved</h1>
-        <p class="page-sub">
-          Every earthquake the USGS recorded in the past 24 hours. Each circle is
-          one event and its size follows the magnitude — click a circle for the
-          details, or click a row in the log to fly the map to it.
-        </p>
-      </div>
-      <div class="page-actions">
-        <span class="pill is-loading" id="quake-pill">loading</span>
-        <button class="btn btn-small" id="refresh-button">Refresh</button>
+    <section class="page-header">
+      <div class="page-header-top">
+        <div>
+          <p class="eyebrow">01 · Earthquakes · USGS feed</p>
+          <h1 class="page-title">Where the ground moved</h1>
+          <p class="page-sub">
+            Every earthquake the USGS has recorded in the past 24 hours, drawn
+            live on an interactive map. Circle size follows magnitude — click
+            any event for its full readout, or tap a row in the log to fly to it.
+          </p>
+        </div>
+        <div class="page-header-side">
+          <span class="status-pill syncing" id="quake-status"><span class="dot"></span><span class="status-text">Syncing</span></span>
+          <button class="btn btn-ghost btn-small" id="quake-refresh">Refresh</button>
+        </div>
       </div>
     </section>
 
-    <!-- ============ THE FOUR KEY NUMBERS ============ -->
-    <section class="stat-grid" aria-label="Summary">
+    <!-- ============ KEY STATS ============ -->
+    <section class="stat-grid" aria-label="Seismic summary statistics">
       <div class="stat-cell">
         <div class="stat-label">Events / 24 h</div>
         <div class="stat-value" id="stat-total">—</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">Strongest</div>
+        <div class="stat-label">Strongest event</div>
         <div class="stat-value" id="stat-strongest">—</div>
-        <div class="stat-sub" id="stat-strongest-place">waiting for data…</div>
+        <div class="stat-sub" id="stat-strongest-place">awaiting data…</div>
       </div>
       <div class="stat-cell">
         <div class="stat-label">Most recent</div>
-        <div class="stat-value" id="stat-recent">—</div>
-        <div class="stat-sub">time since the latest event</div>
+        <div class="stat-value" id="stat-last">—</div>
+        <div class="stat-sub">time since latest detected event</div>
       </div>
       <div class="stat-cell">
-        <div class="stat-label">Source</div>
-        <div class="stat-value small">USGS</div>
-        <div class="stat-sub">all_day.geojson · refresh 5 min</div>
+        <div class="stat-label">Data source</div>
+        <div class="stat-value small-text">USGS</div>
+        <div class="stat-sub mono">all_day.geojson · auto-sync 5 min</div>
       </div>
     </section>
 
     <!-- ============ MAP + EVENT LOG ============ -->
-    <section class="split" aria-label="Map and event log">
+    <section class="split" aria-label="Seismic map and event log">
+      <!-- The Leaflet map is injected into this empty div by js/pages/seismic.js -->
+      <div class="map-shell">
+        <div id="quake-map" role="application" aria-label="Interactive earthquake map"></div>
+      </div>
 
-      <div class="map" id="quake-map" role="application" aria-label="Interactive earthquake map"></div>
-
-      <aside class="log-panel" aria-label="Earthquake log">
-        <div class="log-head">
-          <h2>Event log</h2>
-
-          <!-- data-min-mag is read by seismic.js.
-               -99 means "everything", because the USGS also reports
-               micro-quakes with negative magnitudes. -->
-          <div class="chips" id="magnitude-filters" role="group" aria-label="Filter by magnitude">
+      <aside class="side-panel" aria-label="Earthquake event log">
+        <div class="side-head">
+          <p class="side-title">Event log</p>
+          <div class="filter-row" id="mag-filters" role="group" aria-label="Filter by minimum magnitude">
+            <!-- data-min-mag is read by the module to filter the markers.
+                 NOTE: -99 for ALL because USGS reports micro-quakes with
+                 NEGATIVE magnitudes (e.g. M -1.2) that a floor of 0 would hide. -->
             <button class="chip active" data-min-mag="-99">ALL</button>
             <button class="chip" data-min-mag="2.5">M2.5+</button>
             <button class="chip" data-min-mag="4.5">M4.5+</button>
             <button class="chip" data-min-mag="5">M5+</button>
           </div>
-
-          <div class="chips" id="sort-filters" role="group" aria-label="Sort the log" style="margin-top:8px">
+          <div class="filter-row sort-row" id="sort-filters" role="group" aria-label="Sort the event log">
+            <span class="sort-label">Sort</span>
             <button class="chip active" data-sort="newest">Newest</button>
             <button class="chip" data-sort="strongest">Strongest</button>
           </div>
         </div>
-
-        <ul class="log-list" id="quake-list">
-          <li class="log-foot">Loading the feed…</li>
-        </ul>
-
-        <div class="log-foot" id="quake-count">—</div>
+        <div class="quake-list" id="quake-list">
+          <p class="loading-text">Loading the feed…</p>
+        </div>
+        <div class="side-foot mono" id="quake-count">—</div>
       </aside>
     </section>
 
-    <p class="note">
-      <span style="color:#7FB3D5">●</span> under M2.5 &nbsp;
-      <span style="color:#E9B44C">●</span> M2.5–4.5 &nbsp;
-      <span style="color:#E58E52">●</span> M4.5–6 &nbsp;
-      <span style="color:#E2795F">●</span> M6 and above &nbsp;·&nbsp;
-      Last fetched: <span class="mono" id="quake-updated">—</span>
-    </p>
-
-    <!-- ============ EVENTS PER HOUR ============ -->
-    <h2 class="section-label"><span class="num">02</span> When they happened</h2>
-
-    <section class="panel" aria-label="Earthquakes per hour">
+    <!-- ============ SEISMIC PULSE — 24 h profile ============ -->
+    <section class="panel pulse-panel" aria-label="Seismic pulse, last 24 hours">
       <div class="panel-head">
-        <span>Events per hour · last 24 hours (UTC)</span>
-        <span class="mono dim" id="chart-total">—</span>
+        <span>Seismic pulse — 24 h profile</span>
+        <span class="mono dim" id="pulse-stamp">—</span>
       </div>
-      <div class="hour-chart" id="hour-chart"></div>
-      <div class="hour-axis">
-        <span>24 h ago</span>
-        <span>18 h</span>
-        <span>12 h</span>
-        <span>6 h</span>
-        <span>now</span>
+      <div class="pulse-grid">
+        <figure class="pulse-fig">
+          <figcaption>Events by magnitude</figcaption>
+          <div class="pulse-mag" id="pulse-mag">
+            <p class="loading-text">Loading…</p>
+          </div>
+        </figure>
+        <figure class="pulse-fig">
+          <figcaption>Events per hour (UTC)</figcaption>
+          <div class="pulse-hour" id="pulse-hour">
+            <p class="loading-text">Loading…</p>
+          </div>
+        </figure>
       </div>
     </section>
+
+    <p class="map-caption"><b>Fig. 1</b> — Live seismic events, past 24 h · data: USGS · imagery © Google</p>
+
+    <p class="map-note">
+      Last fetched: <span class="mono" id="quake-updated">—</span> · Tap an event
+      in the log to fly to it on the map. Deep-focus events appear in the
+      pop-up readout.
+    </p>
 
   </main>
 
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div>
-          <p class="footer-title">Terra<span>Live</span></p>
+        <div class="footer-brand">
+          <p class="footer-title">Terra<span class="brand-accent">Live</span></p>
           <p class="footer-blurb">
-            A small live dashboard built from the web's own building blocks —
-            hand-written HTML, CSS and JavaScript. No frameworks, no build
-            step, no API keys.
+            A live planetary dashboard built from the web's own building
+            blocks — hand-written HTML, CSS and JavaScript, no frameworks,
+            no build step, no API keys.
           </p>
         </div>
         <div>
           <p class="footer-heading">Data</p>
           <ul class="footer-list">
             <li>USGS — earthquakes</li>
-            <li>Open-Meteo — weather &amp; air</li>
-            <li>WhereTheISS.at — orbit</li>
+            <li>Open-Meteo — weather, air &amp; city search</li>
+            <li>WhereTheISS.at — orbital</li>
+            <li>GeoNames via Open-Meteo — city database</li>
           </ul>
         </div>
         <div>
-          <p class="footer-heading">Built with</p>
+          <p class="footer-heading">Colophon</p>
           <ul class="footer-list">
-            <li>HTML · CSS · JavaScript</li>
+            <li>Fraunces · Archivo · Plex Mono</li>
+            <li>One theme — Night: dark ink &amp; amber</li>
             <li>Leaflet 1.9.4 — the only library</li>
-            <li>One dark theme</li>
+            <li>Inline SVG symbols throughout</li>
           </ul>
         </div>
       </div>
       <p class="footer-bottom">
-        Everything on this page is fetched in your browser and nothing is
-        stored. Imagery © Google.
+        Live data from public APIs — nothing is stored, everything is
+        fetched in your browser. Maps © Leaflet · Imagery © Google.
       </p>
     </div>
   </footer>
 
-  <!-- Leaflet first, because common.js uses it to build the map. -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="common.js"></script>
-  <script src="seismic.js"></script>
+  <!-- Location: no popup of ours — js/location.js fires an instant IP lookup
+       at once and shows the browser's OWN geolocation prompt in
+       parallel; denial simply keeps the IP fix. -->
+
+  <!-- Leaflet from a CDN, then the plain scripts below, in one fixed
+       order: one shared global scope, no imports, no build step, works
+       on file:// pages too. Each page loads only what it needs; the
+       bootstrap at the end of js/app.js runs the menu + location flow,
+       then the page module registered in TERRALIVE_PAGES. -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/app.js"></script>
+  <script src="js/weather-lookup.js"></script>
+  <script src="js/location.js"></script>
+  <script src="js/pages/seismic.js"></script>
 </body>
 </html>

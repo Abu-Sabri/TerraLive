@@ -1,295 +1,430 @@
-/* =========================================================
-   TerraLive — style.css
-   ONE stylesheet, ONE theme (dark), shared by all five pages.
+/* =====================================================================
+   TERRALIVE — live planetary data
+   style.css — one shared stylesheet for all five pages
 
-   CONTENTS
-   1.  Colours & fonts          (the design tokens)
-   2.  Reset & page basics
-   3.  Header & navigation
-   4.  Reusable pieces          (buttons, cards, stats, labels)
-   5.  Home page
-   6.  Seismic page
-   7.  Weather page
-   8.  Orbital page
-   9.  About page
-   10. Leaflet map overrides
-   11. Small screens
-   ========================================================= */
+   ONE THEME — "Night": dark ink surfaces, warm amber accent, Fraunces
+   for display type, Archivo for text, IBM Plex Mono for data. Every
+   colour is a custom property in :root; a small matching JavaScript
+   palette (js/app.js) covers the artwork scripts paint directly.
 
+   Type sizes follow a readability-first scale: body copy at 17 px,
+   nothing smaller than 10.5 px anywhere, WCAG AA contrast or better.
 
-/* ---------- 1. COLOURS & FONTS --------------------------- */
-/* Every colour lives here. Change a value once and it
-   changes everywhere it is used. */
+   TABLE OF CONTENTS
+   -----------------
+    1.  Design tokens
+    2.  Reset & base
+    3.  Header & navigation (+ mobile hamburger)
+    4.  Shared components: buttons, pills, panels, stat cells, page
+        headers, alerts, section labels
+    5.  Footer
+    6.  Home page
+    7.  Weather page: station bar, panels, stat grid, AQI, bar chart
+    8.  Split layout: map plate + event log (Earthquakes)
+    9.  Orbital page
+   10.  About page (lede, pullquote, tables, fact strip, note cards,
+        design notes, what's-new ledger, stack list)
+   11.  Leaflet overrides (controls, popups, legend, ISS marker)
+   12.  Animations
+   13.  Responsive breakpoints (1020 / 880 / 640)
+   14.  V2 components: skip link, dual clock, callout, coded log,
+        wind dial, sun & moon strip, chart summary, daily outlook,
+        seismic pulse, ISS artwork & the you marker
+===================================================================== */
+
+/* =====================================================================
+   1. DESIGN TOKENS
+===================================================================== */
 :root {
-  --bg:        #0C0E12;   /* page background            */
-  --panel:     #14171D;   /* cards and panels           */
-  --panel-2:   #1A1E26;   /* inputs, wells, hover states */
-  --line:      #262B34;   /* borders                    */
-  --text:      #E8E6E1;   /* headings and values        */
-  --text-mid:  #B4B9C2;   /* body copy                  */
-  --text-dim:  #8A909B;   /* labels and captions        */
+  color-scheme: dark;        /* native selects, inputs & scrollbars go dark */
 
-  --accent:      #E9B44C;              /* the one accent colour */
-  --accent-soft: rgba(233, 180, 76, 0.12);
+  /* Ink surfaces (darkest -> lightest) */
+  --paper:      #15181D;     /* page background             */
+  --paper-raise:#1C2128;     /* cards, panels, inputs       */
+  --paper-dim:  #242A34;     /* wells, tracks, code chips   */
+  --paper-wash: #20252D;     /* hover wash, footer tint     */
 
-  --ok:    #66C08B;
-  --warn:  #E6C055;
-  --bad:   #E2795F;
-  --rain:  #7FB3D5;
-  --snow:  #CFE0EE;
+  /* Text — tuned for contrast: every ink clears WCAG AAA (7:1) on
+     every surface it sits on, so small labels stay readable. */
+  --ink:      #F4F1E9;       /* headings & values           */
+  --ink-mid:  #D8D4CA;       /* body copy                   */
+  --ink-soft: #BCB7AC;       /* captions, labels, meta      */
 
-  --radius:    10px;
-  --radius-sm: 6px;
-  --max-width: 1120px;
+  /* Hairlines */
+  --line:        #2B303A;
+  --line-strong: #40474F;
 
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* The one accent — warm amber, used sparingly */
+  --accent:      #D9A445;
+  --accent-ink:  #E3B75F;
+  --accent-wash: rgba(217, 164, 69, 0.09);
+
+  /* Functional colours */
+  --ok:   #63B586;
+  --warn: #D6B24C;
+  --bad:  #E0785E;
+
+  --warn-wash: rgba(214, 178, 76, 0.08);
+  --bad-wash:  rgba(224, 120, 94, 0.08);
+  --alert-ink: #EFA093;
+
+  /* Popup backdrop + Leaflet attribution strip */
+  --overlay:         rgba(4, 5, 8, 0.66);
+  --attribution-bg:  rgba(14, 16, 20, 0.85);
+  --attribution-ink: #BCB7AC;
+
+  /* Dark "plates" for maps & figures */
+  --plate:      #0E1014;
+  --plate-line: #242932;
+  --plate-ink:  #F4F1E9;
+  --plate-soft: #BCB7AC;
+
+  /* Hourly-chart bar gradient (top -> bottom of each bar) */
+  --chart-a: #E3B75F;
+  --chart-b: rgba(217, 164, 69, 0.10);
+
+  /* Night-hour variant — a cooler, dimmer tint for the same bars */
+  --chart-na: #8FB4D6;
+  --chart-nb: rgba(111, 163, 200, 0.10);
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body:    "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:    "IBM Plex Mono", "SFMono-Regular", Consolas, "Courier New", monospace;
+
+  --radius: 4px;
+  --radius-lg: 8px;
+
+  /* Elevation — three quiet layers. */
+  --shadow-1: 0 1px 2px rgba(9, 11, 15, 0.22), 0 10px 26px -18px rgba(9, 11, 15, 0.55);
+  --shadow-2: 0 1px 2px rgba(9, 11, 15, 0.26), 0 16px 38px -18px rgba(9, 11, 15, 0.62);
+  --shadow-3: 0 2px 6px rgba(4, 6, 10, 0.32), 0 32px 72px -24px rgba(4, 6, 10, 0.65);
+
+  /* Weather-symbol palette (consumed by the wx-* SVG shapes). */
+  --wx-sun: #D9A445;
+  --wx-moon: #EDE6D3;
+  --wx-cloud-stroke: #C08F37;
+  --wx-cloud-fill: rgba(217, 164, 69, 0.10);
+  --wx-water: #6FA3C8;
+  --wx-snow: #D9E4EE;
+  --wx-bolt: #E8C34A;
+  --wx-fog: #8E99AB;
 }
 
-
-/* ---------- 2. RESET & PAGE BASICS ---------------------- */
+/* =====================================================================
+   2. RESET & BASE
+===================================================================== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
 html { scroll-behavior: smooth; }
 
 body {
-  background: var(--bg);
-  color: var(--text-mid);
-  font-family: var(--font);
-  font-size: 16px;
-  line-height: 1.6;
+  background-color: var(--paper);
+  /* A whisper of star-field dots on the page background. */
+  background-image: radial-gradient(rgba(236, 233, 225, 0.035) 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: var(--ink-mid);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;      /* footer sticks to the bottom */
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
-/* A soft amber glow behind the top of every page. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 420px;
-  background: radial-gradient(60% 100% at 50% 0%, rgba(233, 180, 76, 0.07), transparent 70%);
-  pointer-events: none;
-  z-index: 0;
+img { max-width: 100%; display: block; }
+
+/* Links get real underlines — offset so descenders survive. */
+a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
+  transition: color 0.15s, text-decoration-color 0.15s;
 }
-
-h1, h2, h3, h4 { color: var(--text); font-weight: 600; line-height: 1.2; }
-
-a { color: var(--accent); text-decoration: none; }
-a:hover { color: #f3c874; }
-
-img, svg { display: block; max-width: 100%; }
+a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+nav a, .btn, .nav-link { text-decoration: none; }
 
 code {
-  font-family: var(--mono);
+  font-family: var(--font-mono);
   font-size: 0.86em;
-  color: var(--text);
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: 4px;
+  color: var(--accent-ink);
+  background: var(--paper-dim);
   padding: 1px 5px;
+  border-radius: 2px;
 }
 
-.mono { font-family: var(--mono); }
+::selection { background: var(--accent); color: var(--paper); }
 
-/* The hidden attribute must beat any display rule below. */
-[hidden] { display: none !important; }
-.dim  { color: var(--text-dim); }
-.nowrap { white-space: nowrap; }
-.sr-only {
-  position: absolute; width: 1px; height: 1px;
-  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+/* Thin, unobtrusive scrollbars that follow the theme. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--paper-dim);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--line-strong); }
 
-/* The centred column every page sits in. */
+/* Big display lines optically balance across the last two lines. */
+.page-title, .hero-title, .node-title { text-wrap: balance; }
+.hero-title, .page-title { letter-spacing: -0.015em; }
+
+.mono       { font-family: var(--font-mono); }
+.dim        { color: var(--ink-soft); }
+.small-text { font-size: 14px; }
+
+/* Layout container shared by every page */
 .container {
   width: 100%;
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 24px;
+  max-width: 1180px;
+  margin-inline: auto;
+  padding-inline: 24px;
 }
 
-main { position: relative; z-index: 1; padding-bottom: 80px; }
+main.container { flex: 1; padding-bottom: 72px; }
 
-/* Focus ring for keyboard users. */
+/* Keyboard users get a visible ring; mouse users do not. */
 :focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline-offset: 2px;
+  border-radius: 2px;
 }
 
-/* Banner shown if JavaScript is switched off. */
-.noscript {
-  margin: 24px 0;
-  padding: 14px 18px;
+.noscript-banner {
+  background: var(--bad-wash);
   border: 1px solid var(--bad);
-  border-radius: var(--radius-sm);
-  background: rgba(226, 121, 95, 0.1);
-  color: var(--text);
+  color: var(--alert-ink);
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  margin: 20px 0 0;
 }
 
-
-/* ---------- 3. HEADER & NAVIGATION ---------------------- */
+/* =====================================================================
+   3. HEADER & NAVIGATION
+===================================================================== */
 .site-header {
+  border-bottom: 1px solid var(--line);
+  /* Frosted glass: the page's starfield keeps showing through. */
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.12);
+  backdrop-filter: blur(12px) saturate(1.12);
   position: sticky;
   top: 0;
-  z-index: 500;
-  background: rgba(12, 14, 18, 0.82);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
+  z-index: 900;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header { background: var(--paper); }
 }
 
 .navbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   height: 64px;
 }
 
+/* Typographic wordmark — the star is the logo. */
 .brand {
-  font-size: 1.05rem;
+  font-family: var(--font-display);
+  font-size: 21px;
   font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--text);
+  color: var(--ink);
+  letter-spacing: 0.01em;
 }
-.brand span { color: var(--accent); }
+.brand:hover { color: var(--ink); }
+.brand-accent {
+  font-style: italic;
+  color: var(--accent);
+}
 
-.nav-links {
+.nav-menu {
   display: flex;
   align-items: center;
   gap: 4px;
   list-style: none;
+  margin-left: auto;
 }
 
-.nav-links a {
-  display: block;
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  font-size: 0.92rem;
-  color: var(--text-mid);
+.nav-link {
+  display: inline-block;
+  position: relative;
+  padding: 10px 14px;
+  font-size: 15.5px;
+  font-weight: 500;
+  color: var(--ink-mid);
+  border-radius: var(--radius);
+  transition: color 0.15s, background 0.15s;
 }
-.nav-links a:hover { background: var(--panel-2); color: var(--text); }
-
-/* The page you are on. */
-.nav-links a.active {
+.nav-link:hover { color: var(--ink); background: var(--paper-wash); }
+.nav-link.active {
   color: var(--accent);
-  background: var(--accent-soft);
+  background: var(--accent-wash);
 }
+/* A hairline indicator sweeps in under the link — the active page
+   keeps it at full width. */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  right: 13px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.22s ease;
+}
+.nav-link:hover::after { transform: scaleX(0.55); }
+.nav-link.active::after { transform: scaleX(1); }
 
-/* Hamburger — only visible on small screens (see section 11). */
+
+/* ---- Mobile hamburger (hidden on desktop) ---- */
 .nav-toggle {
   display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
   width: 40px;
   height: 40px;
-  padding: 10px;
-  background: transparent;
+  background: none;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   cursor: pointer;
+  margin-left: auto;
 }
 .nav-toggle span {
   display: block;
-  height: 2px;
-  background: var(--text);
-  border-radius: 2px;
+  width: 18px;
+  height: 1.5px;
+  background: var(--ink);
+  margin-inline: auto;
+  transition: transform 0.2s, opacity 0.2s;
 }
-.nav-toggle span + span { margin-top: 5px; }
+.nav-toggle.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.nav-toggle.open span:nth-child(2) { opacity: 0; }
+.nav-toggle.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
+/* =====================================================================
+   4. SHARED COMPONENTS
+===================================================================== */
 
-/* ---------- 4. REUSABLE PIECES ------------------------- */
-
-/* Buttons ------------------------------------------------- */
+/* ---- Buttons ---- */
 .btn {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-strong);
+  background: var(--paper-raise);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: background 0.15s, border-color 0.15s, color 0.15s,
+              box-shadow 0.15s, transform 0.08s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent-ink); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.45; cursor: wait; }
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--accent-ink), var(--accent));
+  border-color: var(--accent);
+  color: #191405;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25),
+              0 6px 18px -8px rgba(217, 164, 69, 0.45);
+}
+.btn-primary:hover {
+  background: linear-gradient(180deg, var(--accent-ink), var(--accent));
+  border-color: var(--accent-ink);
+  color: #191405;
+  filter: brightness(1.06);
+}
+
+.btn-ghost { background: transparent; }
+.btn-small { padding: 6px 13px; font-size: 13px; }
+
+/* ---- Status pills ---- */
+.status-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 11px 20px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.92rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.18s, background 0.18s, transform 0.18s;
-}
-.btn:hover { border-color: var(--accent); color: var(--text); }
-.btn:active { transform: translateY(1px); }
-
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #14171d;
+  font-family: var(--font-mono);
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  white-space: nowrap;
 }
-.btn-primary:hover { background: #f3c874; color: #14171d; }
+.status-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+.status-pill.syncing .dot {
+  background: var(--warn);
+  animation: pulse 1.2s infinite;
+}
+.status-pill.online .dot { background: var(--ok); }
+.status-pill.error  .dot { background: var(--bad); }
+.status-pill.online { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.status-pill.error  { color: var(--alert-ink); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
 
-.btn-small { padding: 7px 13px; font-size: 0.82rem; }
-
-/* Panels / cards ----------------------------------------- */
+/* ---- Panels ---- */
 .panel {
-  background: var(--panel);
+  background: var(--paper-raise);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  overflow: hidden;
+  padding: 22px;
+  box-shadow: var(--shadow-1);
 }
 
 .panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.82rem;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-dim);
+  letter-spacing: 1.5px;
+  color: var(--ink-soft);
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
+.panel-head .mono { font-size: 12px; letter-spacing: 0.5px; color: var(--ink-mid); }
 
-/* Status pill: a coloured dot plus a word. */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 4px 11px 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--panel-2);
-  font-size: 0.74rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  white-space: nowrap;
-}
-.pill::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.pill.is-live  { color: var(--ok);     border-color: rgba(102, 192, 139, 0.35); }
-.pill.is-loading { color: var(--warn); border-color: rgba(230, 192, 85, 0.35); }
-.pill.is-error { color: var(--bad);    border-color: rgba(226, 121, 95, 0.35); }
-
-/* The dot pulses while data is on its way. */
-.pill.is-loading::before { animation: blink 1.1s ease-in-out infinite; }
-@keyframes blink { 50% { opacity: 0.25; } }
-
-/* Section label: "01 — Live feeds" with a rule. */
+/* ---- Section labels: "01  Live feeds ————" ---- */
 .section-label {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 56px 0 20px;
-  font-size: 0.76rem;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
   font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--ink-soft);
+  margin: 44px 0 18px;
 }
 .section-label::after {
   content: "";
@@ -297,881 +432,1443 @@ main { position: relative; z-index: 1; padding-bottom: 80px; }
   height: 1px;
   background: var(--line);
 }
-.section-label .num { color: var(--accent); }
+.section-label .idx { color: var(--accent); }
 
-/* Page header used by the four data pages. */
-.page-head {
+/* ---- Page headers (every data page opens with one) ---- */
+.page-header { margin: 40px 0 26px; }
+.page-header-top {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
   justify-content: space-between;
-  gap: 24px;
-  padding: 48px 0 32px;
-  border-bottom: 1px solid var(--line);
+  align-items: flex-end;
+  gap: 28px;
+  flex-wrap: wrap;
 }
-
 .eyebrow {
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  letter-spacing: 0.14em;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 12px;
 }
-
 .page-title {
-  font-size: clamp(1.9rem, 4vw, 2.7rem);
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(30px, 4.5vw, 44px);
+  line-height: 1.08;
+  color: var(--ink);
   margin-bottom: 12px;
 }
-
-.page-sub {
-  max-width: 62ch;
-  color: var(--text-mid);
-  font-size: 0.98rem;
-}
-
-.page-actions {
+.page-sub { max-width: 62ch; }
+.page-header-side {
   display: flex;
   align-items: center;
   gap: 12px;
+  padding-bottom: 6px;
 }
 
-/* Row of big numbers. */
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1px;
-  margin-top: 28px;
-  background: var(--line);
+/* ---- Stat cells (weather detail grid, seismic + ISS stat strips) ---- */
+.stat-cell {
+  background: var(--paper-dim);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  overflow: hidden;
+  padding: 14px 16px;
+  transition: border-color 0.25s, transform 0.25s;
 }
-.stat-grid.six { grid-template-columns: repeat(6, 1fr); }
-.stat-grid.eight { grid-template-columns: repeat(8, 1fr); }
+.stat-cell:hover {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  transform: translateY(-1px);
+}
 
-.stat-cell {
-  background: var(--panel);
-  padding: 18px 20px;
-}
 .stat-label {
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 1.2px;
   text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 8px;
+  color: var(--ink-soft);
 }
+
+/* The little instrument glyph beside each measurement's label. */
+.stat-ic {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .stat-value {
-  font-family: var(--mono);
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 24px;
   font-weight: 500;
-  color: var(--text);
-  letter-spacing: -0.01em;
-  white-space: nowrap;
+  color: var(--ink);
+  margin-top: 6px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
 }
-/* Six cells side by side have less room, so the numbers are smaller. */
-.stat-grid.six .stat-value { font-size: 1.15rem; }
-.stat-value.small { font-size: 1rem; }
 .stat-sub {
-  font-size: 0.8rem;
-  color: var(--text-dim);
+  font-size: 13.5px;
+  color: var(--ink-soft);
   margin-top: 4px;
 }
 
-/* Footer ------------------------------------------------ */
-.site-footer {
-  border-top: 1px solid var(--line);
-  background: #0A0C10;
-  padding: 44px 0 28px;
-  position: relative;
-  z-index: 1;
-}
-.footer-grid {
+.stat-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 40px;
-}
-.footer-title { font-size: 1rem; color: var(--text); margin-bottom: 10px; }
-.footer-title span { color: var(--accent); }
-.footer-blurb { font-size: 0.88rem; max-width: 40ch; color: var(--text-dim); }
-.footer-heading {
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 12px;
-}
-.footer-list { list-style: none; font-size: 0.88rem; color: var(--text-mid); }
-.footer-list li + li { margin-top: 6px; }
-.footer-bottom {
-  margin-top: 36px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
-  font-size: 0.8rem;
-  color: var(--text-dim);
-}
-
-
-/* ---------- 5. HOME PAGE ------------------------------- */
-.hero { padding: 72px 0 8px; }
-
-.hero-title {
-  font-size: clamp(2.4rem, 6vw, 4rem);
-  letter-spacing: -0.035em;
-  line-height: 1.05;
-  margin: 14px 0 20px;
-}
-.hero-title span { color: var(--accent); }
-
-.hero-text { max-width: 60ch; font-size: 1.05rem; color: var(--text-mid); }
-
-/* UTC + local clock. */
-.clock {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-  margin: 32px 0;
-  padding: 14px 18px;
-  width: fit-content;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  font-family: var(--mono);
-}
-.clock-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-.clock-value { font-size: 1.05rem; color: var(--text); }
-.clock-value.local { color: var(--accent); }
-.clock-date { font-size: 0.82rem; color: var(--text-dim); }
-
-.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-
-/* Three feed cards. */
-.feed-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-
-.feed-card {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
-  padding: 22px;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+.stat-grid-six { grid-template-columns: repeat(6, 1fr); }
+
+/* ---- Alert banners ---- */
+.node-alert {
+  background: var(--bad-wash);
+  border: 1px solid var(--bad);
   border-radius: var(--radius);
-  color: var(--text-mid);
-  transition: border-color 0.2s, transform 0.2s, background 0.2s;
+  color: var(--alert-ink);
+  padding: 13px 18px;
+  font-size: 14.5px;
+  margin-bottom: 20px;
 }
-.feed-card:hover {
-  border-color: rgba(233, 180, 76, 0.55);
-  background: var(--panel-2);
-  transform: translateY(-2px);
-  color: var(--text-mid);
-}
+.node-alert[hidden] { display: none; }
 
-.feed-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.feed-no {
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-.feed-title { font-size: 1.12rem; }
-
-.feed-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: auto;
-}
-.feed-value {
-  font-family: var(--mono);
-  font-size: 1.45rem;
-  color: var(--text);
-  line-height: 1.2;
-}
-.feed-note { font-size: 0.8rem; color: var(--text-dim); }
-
-.feed-icon {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--panel-2);
-  color: var(--accent);
-}
-.feed-icon svg { width: 26px; height: 26px; }
-
-/* Strongest earthquake of the day. */
-.callout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  margin-top: 20px;
-  padding: 16px 20px;
-  border: 1px solid rgba(233, 180, 76, 0.3);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-}
-.callout-mag {
-  font-family: var(--mono);
-  font-size: 1.2rem;
-  color: var(--accent);
-}
-.callout-body { flex: 1 1 240px; }
-.callout-place { display: block; color: var(--text); font-weight: 500; }
-.callout-meta { font-size: 0.82rem; color: var(--text-dim); }
-
-/* Home page "how it works" strip. */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.step {
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-}
-.step-num {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--accent);
-  margin-bottom: 10px;
-}
-.step h3 { font-size: 1rem; margin-bottom: 6px; }
-.step p { font-size: 0.88rem; color: var(--text-dim); }
-
-.text-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 18px;
-  font-size: 0.9rem;
-}
-
-
-/* ---------- 6. SEISMIC PAGE ---------------------------- */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-  gap: 20px;
-  margin-top: 24px;
-}
-
-.map {
-  height: 560px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #0A0C10;
-  z-index: 0;            /* keeps the map under the sticky header */
-}
-
-/* Shown inside a map box if the map library could not load. */
-.map-fallback {
-  height: 100%;
-  display: grid;
-  place-content: center;
-  gap: 8px;
-  text-align: center;
-  padding: 30px;
-  color: var(--text-dim);
-  font-size: 0.9rem;
-}
-
-/* Event log panel. */
-.log-panel {
-  display: flex;
-  flex-direction: column;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  max-height: 560px;
-}
-
-.log-head { padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.log-head h2 {
-  font-size: 0.82rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 12px;
-}
-
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-
-.chip {
-  padding: 5px 11px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel-2);
-  color: var(--text-dim);
-  font: inherit;
-  font-size: 0.78rem;
-  cursor: pointer;
-  transition: 0.16s;
-}
-.chip:hover { color: var(--text); border-color: var(--text-dim); }
-.chip.active {
-  background: var(--accent-soft);
-  border-color: rgba(233, 180, 76, 0.55);
-  color: var(--accent);
-}
-
-/* Scrollable list of events. */
-.log-list {
-  flex: 1;
-  overflow-y: auto;
-  list-style: none;
-  padding: 6px;
-}
-
-.quake-row {
+.aqi-alert {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  width: 100%;
-  padding: 9px 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-mid);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.quake-row:hover { background: var(--panel-2); color: var(--text); }
-
-.quake-mag {
-  font-family: var(--mono);
-  font-size: 0.86rem;
-  font-weight: 500;
-  width: 44px;
-  flex: none;
-}
-.quake-place {
-  flex: 1;
-  font-size: 0.86rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.quake-age {
-  font-family: var(--mono);
-  font-size: 0.74rem;
-  color: var(--text-dim);
-  flex: none;
-}
-
-.log-foot {
-  padding: 10px 16px;
-  border-top: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  color: var(--text-dim);
-}
-
-/* Events-per-hour chart. */
-.hour-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 120px;
-  padding: 22px 20px 8px;
-}
-.hour-bar {
-  flex: 1;
-  min-height: 2px;
-  background: var(--accent);
-  border-radius: 2px 2px 0 0;
-  opacity: 0.75;
-  transition: opacity 0.15s;
-}
-.hour-bar:hover { opacity: 1; }
-.hour-axis {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 20px 14px;
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--text-dim);
-}
-
-.note {
-  margin-top: 16px;
-  line-height: 1.9;
-  font-size: 0.82rem;
-  color: var(--text-dim);
-}
-
-
-/* ---------- 7. WEATHER PAGE ---------------------------- */
-.toolbar {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 28px;
-  padding: 16px 18px;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  border: 1px solid var(--bad);
   border-radius: var(--radius);
+  padding: 13px 18px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-mid);
+  margin-bottom: 20px;
+}
+.aqi-alert[hidden] { display: none; }   /* beats the display:flex above */
+.aqi-alert-heading { color: var(--alert-ink); white-space: nowrap; }
+
+/* ---- Small helpers ---- */
+.text-link {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+.text-link:hover { color: var(--accent); }
+
+.loading-text {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 18px 4px;
 }
 
-.city-field { display: flex; align-items: center; gap: 12px; }
-
-input[type="search"] {
-  width: 260px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel-2);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.92rem;
+.map-note {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
 }
-input[type="search"]::placeholder { color: var(--text-dim); }
-input[type="search"]:focus { outline: none; border-color: var(--accent); }
 
-.toolbar-actions { display: flex; align-items: center; gap: 12px; }
+.map-caption {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  margin-top: 10px;
+}
+.map-caption b { color: var(--ink-mid); }
 
-.weather-grid {
+/* =====================================================================
+   5. LOCATION — no custom UI
+   ---------------------------------------------------------------------
+   Location is resolved entirely by js/location.js: an instant IP fix plus
+   the browser's NATIVE geolocation prompt (allow/deny). There is no
+   popup of ours to style — which is exactly the point.
+===================================================================== */
+
+/* =====================================================================
+   6. FOOTER — a quiet three-column colophon
+===================================================================== */
+.site-footer {
+  border-top: 1px solid var(--line);
+  background: var(--paper-wash);
+  padding: 40px 0 34px;
+  margin-top: auto;
+}
+.footer-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 20px;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 36px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+}
+.footer-brand { min-width: 0; }
+.footer-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.footer-blurb {
+  font-size: 13px;
+  max-width: 36ch;
+}
+.footer-heading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+.footer-list {
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink-mid);
+}
+.footer-list li { padding: 3px 0; }
+.footer-bottom {
   margin-top: 20px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-soft);
 }
 
-/* Both panels stretch to the same height; the current-conditions
-   block takes the spare room so nothing looks half-empty. */
-.weather-grid > .panel { display: flex; flex-direction: column; }
+/* =====================================================================
+   7. HOME PAGE
+===================================================================== */
+.hero { padding: 64px 0 8px; }
 
-/* Big current-conditions block. */
-.current {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 22px;
-  padding: 26px 22px;
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(42px, 7vw, 74px);
+  line-height: 1.02;
+  color: var(--ink);
+  margin: 14px 0 18px;
 }
-.current-icon {
-  width: 92px;
-  height: 92px;
-  flex: none;
+.hero-title .accent {
+  font-style: italic;
   color: var(--accent);
 }
-.current-temp {
-  font-family: var(--mono);
-  font-size: 3rem;
-  color: var(--text);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-.current-temp span { font-size: 1.4rem; color: var(--text-dim); }
-.current-desc { color: var(--text); font-size: 1.02rem; margin-top: 8px; }
-.current-feels { font-family: var(--mono); font-size: 0.82rem; color: var(--text-dim); }
-.current-place {
-  margin-left: auto;
-  text-align: right;
-  font-size: 0.86rem;
-  color: var(--text-dim);
-}
-.current-place b { display: block; color: var(--text); font-weight: 500; font-size: 0.98rem; }
 
-/* Sunrise / sunset strip. */
-.sun-strip {
+.hero-tagline {
+  font-size: 17.5px;
+  max-width: 58ch;
+}
+
+.hero-clock {
   display: flex;
-  flex-wrap: wrap;
-  gap: 22px;
-  padding: 14px 22px;
-  border-top: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 0.84rem;
-  color: var(--text-dim);
+  align-items: baseline;
+  gap: 14px;
+  margin: 30px 0 26px;
 }
-.sun-strip b { color: var(--text); font-weight: 500; }
-
-/* Air-quality panel. */
-.aqi-main { padding: 24px 22px 18px; }
-.aqi-value {
-  font-family: var(--mono);
-  font-size: 2.8rem;
-  line-height: 1;
-  color: var(--text);
+.clock-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
 }
-.aqi-category { margin-top: 8px; font-size: 1rem; }
-.aqi-advice { margin-top: 10px; font-size: 0.86rem; color: var(--text-dim); }
-
-/* 0–500 EPA scale with a marker on today's reading. */
-.aqi-scale {
-  position: relative;
-  height: 10px;
-  margin: 20px 22px 8px;
-  border-radius: 999px;
-  background: linear-gradient(90deg,
-    #4CAF7D 0%, #E6C055 25%, #E58E52 45%, #D3574E 65%, #9B4A7A 100%);
-}
-.aqi-marker {
-  position: absolute;
-  top: -4px;
-  width: 4px;
-  height: 18px;
-  margin-left: -2px;
-  border-radius: 2px;
-  background: var(--text);
-  box-shadow: 0 0 0 2px var(--panel);
-}
-.aqi-scale-labels {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 22px 20px;
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  color: var(--text-dim);
+.clock-value {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
-/* Pollutant bars — six small rows in three columns. */
-.pollutants {
-  padding: 20px 22px;
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* ---- Node index cards ---- */
+.node-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px 30px;
-}
-.pollutant {
-  display: grid;
-  grid-template-columns: 70px 1fr 62px;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.82rem;
-}
-.pollutant-name { color: var(--text-dim); font-family: var(--mono); }
-.pollutant-track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--panel-2);
-  overflow: hidden;
-}
-.pollutant-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
-  opacity: 0.8;
-}
-.pollutant-value {
-  text-align: right;
-  font-family: var(--mono);
-  color: var(--text);
+  gap: 18px;
 }
 
-/* 24-hour temperature chart. */
-.temp-chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  height: 190px;
-  padding: 26px 22px 0;
-}
-.temp-col {
-  flex: 1;
+.node-card {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px;
-  height: 100%;
-}
-.temp-bar {
-  width: 100%;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, var(--accent), rgba(233, 180, 76, 0.15));
-  min-height: 3px;
-}
-.temp-bar.night {
-  background: linear-gradient(180deg, var(--rain), rgba(127, 179, 213, 0.15));
-}
-.temp-hour {
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  color: var(--text-dim);
-  height: 14px;
-  white-space: nowrap;
-}
-.temp-axis {
-  display: flex;
-  justify-content: space-between;
-  padding: 6px 22px 16px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  color: var(--text-dim);
-}
-
-/* Seven-day outlook. */
-.daily-strip {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 1px;
-  background: var(--line);
-}
-.day-card {
-  background: var(--panel);
-  padding: 16px 10px;
-  text-align: center;
-}
-.day-name {
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-dim);
-  margin-bottom: 10px;
-}
-.day-icon {
-  width: 32px;
-  height: 32px;
-  margin: 0 auto 10px;
-  color: var(--accent);
-}
-.day-max { font-family: var(--mono); color: var(--text); font-size: 0.95rem; }
-.day-min { font-family: var(--mono); color: var(--text-dim); font-size: 0.8rem; }
-
-/* Error banner. */
-.banner {
-  margin-top: 20px;
-  padding: 13px 18px;
-  border: 1px solid rgba(226, 121, 95, 0.4);
-  border-left: 3px solid var(--bad);
-  border-radius: var(--radius-sm);
-  background: rgba(226, 121, 95, 0.08);
-  color: var(--text);
-  font-size: 0.9rem;
-}
-
-
-/* ---------- 8. ORBITAL PAGE ---------------------------- */
-.map.tall { height: 520px; margin-top: 24px; }
-
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin-top: 20px;
-  padding: 16px 20px;
-  background: var(--panel);
+  background: var(--paper-raise);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  padding: 22px;
+  color: inherit;
+  text-decoration: none;
+  box-shadow: var(--shadow-1);
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+.node-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-2);
+  color: inherit;
 }
 
-.toggle { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; }
-.toggle input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+/* The node's glyph + reading, one row — icon left, figures right. */
+.node-wx-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 18px;
+}
+.node-wx-row .node-stat { margin-top: 0; }
+.node-wx-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+}
+.node-wx-icon svg { width: 46px; height: 46px; }
+.node-glyph {
+  display: flex;
+  color: var(--ink-soft);
+  min-width: 46px;
+}
+.node-glyph svg { width: 42px; height: 42px; }
+.node-glyph .ng-stroke {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.node-glyph .ng-dim { opacity: 0.55; }
+.node-glyph .ng-fill { fill: var(--accent); }
 
-/* The ISS marker on the map. */
-.iss-marker {
+.node-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.node-no {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.node-no b { color: var(--accent); }
+
+.node-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.node-desc { font-size: 13.5px; flex: 1; }
+
+.node-stat {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-top: 16px;
+  line-height: 1.1;
+}
+.node-stat-sub {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin-top: 5px;
+}
+.node-foot {
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  transition: transform 0.2s ease;
+}
+.node-card:hover .node-foot { transform: translateX(3px); }
+
+/* ---- Session log ---- */
+.terminal {
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.terminal-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.terminal-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.terminal-body {
+  list-style: none;
+  padding: 10px 18px 14px;
+  min-height: 88px;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--ink-mid);
+}
+.terminal-body li { padding: 3px 0; }
+.terminal-body .t { color: var(--ink-mid); }
+
+/* ---- "Under the hood" brief ---- */
+.brief-panel p { margin-bottom: 14px; }
+.brief-panel p:last-of-type { margin-bottom: 18px; }
+
+/* =====================================================================
+   8. WEATHER PAGE — station bar, current-weather panel, air-quality
+      panel and the 24-hour bar chart (the classic dashboard layout).
+===================================================================== */
+
+/* ---- Station bar: picker + status, one row ---- */
+.station-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+
+.city-selector {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 260px;
+}
+
+.city-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.city-search {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  background: var(--paper-dim);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  width: 285px;          /* fits the "Search any city on Earth…" hint */
+  max-width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.city-search:focus { border-color: var(--accent); }
+.city-search::placeholder { color: var(--ink-soft); opacity: 1; }
+
+/* The select stays compact — at most 12 options are ever rendered.
+   Wide enough for the "Your location — …" entry to read in full. */
+.city-dropdown {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  background: var(--paper-dim);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  max-width: 400px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.city-dropdown:hover,
+.city-dropdown:focus { border-color: var(--accent); }
+
+.city-hint {
+  flex-basis: 100%;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+/* While a live GeoNames query is in flight, the hint line doubles as
+   the "Searching GeoNames…" progress readout. */
+.city-hint.loading { color: var(--accent); }
+
+.station-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---- Two-panel row: current weather | air quality ---- */
+.weather-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.current-main {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 4px 2px 20px;
+}
+
+.current-temp {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.temp-unit {
+  font-size: 26px;
+  color: var(--ink-soft);
+  margin-left: 4px;
+}
+
+.current-desc {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  margin-top: 8px;
+}
+.current-feels {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  margin-top: 5px;
+}
+
+/* The eight measurements — a 4 × 2 grid of stat cells. */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.detail-grid .stat-value { font-size: 16px; font-weight: 500; margin-top: 3px; }
+
+/* ---- Air quality panel ---- */
+.aqi-main { text-align: center; padding: 6px 0 20px; }
+
+.aqi-value {
+  font-family: var(--font-display);
+  font-size: 60px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.aqi-category {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+.aqi-advice {
+  color: var(--ink-mid);
+  font-size: 14.5px;
+  max-width: 40ch;
+  margin: 12px auto 0;
+}
+.aqi-eu { font-size: 12.5px; margin-top: 10px; }
+.aqi-eu span { color: var(--ink-mid); }
+
+/* ---- The EPA scale strip: six official bands + a reading needle ---- */
+.aqi-scale { margin: 2px 0 20px; }
+.aqi-scale[hidden] { display: none; }
+.aqi-scale-track {
   position: relative;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: 3px solid #14171d;
-  box-shadow: 0 0 0 4px rgba(233, 180, 76, 0.4), 0 2px 10px rgba(0, 0, 0, 0.7);
+  display: flex;
+  gap: 2px;
+  height: 6px;
 }
-.iss-marker::after {
+.aqi-seg {
+  height: 100%;
+  border-radius: 999px;
+  opacity: 0.85;
+}
+.aqi-needle {
+  position: absolute;
+  top: -6px;
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--ink);
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px var(--paper-raise);
+}
+/* A dot head makes the reading's position obvious at a glance. */
+.aqi-needle::before {
   content: "";
   position: absolute;
-  inset: -12px;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  border: 1px solid var(--accent);
-  animation: ping 2.4s ease-out infinite;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--paper-raise);
 }
-@keyframes ping {
-  0%   { transform: scale(0.6); opacity: 0.9; }
-  100% { transform: scale(1.6); opacity: 0; }
+.aqi-scale-ticks {
+  position: relative;
+  height: 14px;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--ink-mid);
+}
+.aqi-scale-ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.aqi-scale-ticks span:first-child { transform: none; }
+.aqi-scale-ticks span:last-child { transform: translateX(-100%); }
+
+/* One horizontal gauge bar per pollutant. */
+.pollutant { margin-top: 13px; }
+.pollutant-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+.pollutant-name { color: var(--ink-mid); }
+.pollutant-value { color: var(--ink-soft); }
+
+.aqi-bar-track {
+  height: 8px;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-dim);
+  overflow: hidden;
+}
+.aqi-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.8s ease;
 }
 
-
-/* ---------- 9. ABOUT PAGE ------------------------------ */
-.prose { max-width: 68ch; font-size: 1rem; }
-.prose p + p { margin-top: 16px; }
-.prose h3 { margin: 0 0 8px; font-size: 1.05rem; }
-
-.lede {
-  font-size: 1.15rem;
-  color: var(--text);
-  max-width: 62ch;
-  margin-top: 12px;
+.pollutants-note {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
 }
 
-.cards-3 {
+/* =====================================================================
+   8b. WEATHER SYMBOLS — the wx-* icon system
+   ---------------------------------------------------------------------
+   The glyphs in js/weather-lookup.js are bare shapes; everything visual lives
+   here. Colours are tokens, matching the JS palette in js/app.js,
+   and every motion is a slow, quiet loop — the icons read as
+   instruments, not cartoons. prefers-reduced-motion (section 13)
+   freezes them all.
+===================================================================== */
+.wx-icon {
+  display: block;
+  overflow: visible;            /* rays + glows may cross the viewBox */
+}
+
+/* Sun — filled core, soft halo, stroked rays. */
+.wx-icon .wx-halo      { fill: var(--wx-sun); opacity: 0.12; }
+.wx-icon .wx-sun-core  { fill: var(--wx-sun); }
+.wx-icon .wx-rays line,
+.wx-icon .wx-rays-static line {
+  stroke: var(--wx-sun);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Moon + stars. */
+.wx-icon .wx-moon { fill: var(--wx-moon); }
+.wx-icon .wx-star {
+  fill: none;
+  stroke: var(--wx-sun);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Clouds — a soft accent wash with a firmer outline. */
+.wx-icon .wx-cloud {
+  fill: var(--wx-cloud-fill);
+  stroke: var(--wx-cloud-stroke);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.wx-icon .wx-cloud--back { opacity: 0.5; }
+
+/* Precipitation + fog. */
+.wx-icon .wx-drop {
+  stroke: var(--wx-water);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.wx-icon .wx-flake line {
+  stroke: var(--wx-snow);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.wx-icon .wx-fogline {
+  stroke: var(--wx-fog);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+/* Lightning — the one filled signal shape. */
+.wx-icon .wx-bolt { fill: var(--wx-bolt); }
+
+/* Motion: everything below runs on transform/opacity only. */
+.wx-icon .wx-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wxRays 36s linear infinite;
+}
+.wx-icon .wx-star   { animation: wxTwinkle 3.2s ease-in-out infinite; }
+.wx-icon .wx-drift  { animation: wxDrift 5.5s ease-in-out infinite alternate; }
+.wx-icon .wx-drift--slow { animation-duration: 8.5s; }
+.wx-icon .wx-drop   { animation: wxFall 1.5s linear infinite; }
+.wx-icon .wx-flake  { animation: wxFall 2.8s ease-in-out infinite; }
+.wx-icon .wx-bolt   { animation: wxFlash 4.5s infinite; }
+.wx-icon .wx-fogline { animation: wxFogDrift 4s ease-in-out infinite alternate; }
+
+/* The tiny day/night marks under the hourly bars. */
+.wx-mini { display: block; width: 13px; height: 13px; }
+.wx-mini .m-core { fill: var(--wx-sun); }
+.wx-mini .m-rays line {
+  stroke: var(--wx-sun);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.wx-mini .m-moon { fill: var(--wx-moon); opacity: 0.9; }
+
+/* ---- Hourly forecast: pure-CSS gradient bars ---- */
+.chart-panel { margin-bottom: 8px; }
+
+.temp-chart {
+  display: flex;
+  align-items: stretch;
+  gap: 5px;
+  height: 246px;
+  /* The padding-top is headroom for the pinned min/max readings
+     above the tallest bar. */
+  padding: 50px 4px 0;
+  overflow-x: auto;          /* phones: chart scrolls instead of squashing */
+}
+.chart-col {
+  flex: 1;
+  min-width: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.chart-bar-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid var(--line);   /* the baseline the bars stand on */
+}
+.chart-bar {
+  width: 100%;
+  max-width: 26px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--chart-a), var(--chart-b));
+  position: relative;
+  min-height: 4px;
+  transition: filter 0.2s;
+}
+.chart-col:hover .chart-bar { filter: brightness(1.5); }
+
+/* The exact reading — a small pill that fades in above the bar. */
+.chart-val {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+  padding: 1px 5px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  transition: opacity 0.2s;
+  z-index: 2;
+}
+.chart-col:hover .chart-val:not(.chart-val--pin) { opacity: 1; }
+
+/* The warmest and coldest hours pin their reading above the pill. */
+.chart-val--pin {
+  opacity: 1;
+  top: -46px;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+.chart-val--hi { color: var(--accent-ink); }
+.chart-val--lo { color: var(--ink-soft); }
+
+/* The day/night mark sits between the bars and the hour labels. */
+.chart-mark {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.chart-hour {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+/* =====================================================================
+   9. SPLIT LAYOUT — map plate + event log (Seismic page)
+===================================================================== */
+.split {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.cards-2 {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 18px;
+  align-items: stretch;
 }
 
-.card {
-  padding: 20px;
-  background: var(--panel);
+/* Dark "plate" frames the satellite map. */
+.map-shell {
+  background: var(--plate);
+  border: 1px solid var(--plate-line);
+  border-radius: var(--radius);
+  padding: 6px;
+}
+#quake-map { height: 560px; border-radius: 2px; }
+.map-shell.tall #iss-map { height: 620px; border-radius: 2px; }
+#iss-map { height: 620px; }
+
+.side-panel {
+  background: var(--paper-raise);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.card h3 { font-size: 1rem; margin-bottom: 8px; }
-.card p { font-size: 0.9rem; color: var(--text-dim); }
-.card .mono { font-size: 0.8rem; color: var(--accent); }
+.side-head {
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.side-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
 
-/* Simple data table. */
-.table {
+/* Magnitude filter chips */
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+  background: var(--paper-dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 11px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.chip:hover { color: var(--ink); border-color: var(--line-strong); }
+.chip.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+
+/* Scrollable event log */
+.quake-list {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 470px;
+  padding: 6px 8px;
+}
+
+.quake-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: background 0.15s;
+}
+.quake-item:hover { background: var(--paper-wash); }
+.quake-item:last-child { border-bottom: none; }
+
+.quake-place {
+  font-size: 13.5px;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.quake-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.quake-mag {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 4px 10px;
+  flex-shrink: 0;
+}
+
+.side-foot {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+}
+
+/* =====================================================================
+   10. ORBITAL PAGE
+===================================================================== */
+.iss-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14.5px;
+  color: var(--ink-mid);
+}
+.toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+/* =====================================================================
+   11. ABOUT PAGE
+===================================================================== */
+.lede {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 62ch;
+  margin-bottom: 26px;
+}
+.lede::first-letter {
+  font-size: 3.1em;
+  float: left;
+  line-height: 0.82;
+  padding: 6px 10px 0 0;
+  color: var(--accent);
+}
+
+.pullquote {
+  position: relative;
+  border-left: 3px solid var(--accent);
+  /* A soft accent wash that dissolves into the page — reads as a
+     highlighted sentence, not a boxed widget. */
+  background: linear-gradient(90deg, var(--accent-wash), transparent 60%);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 14px 18px 14px 24px;
+  margin: 34px 0 6px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 54ch;
+}
+
+.data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 13.5px;
+  margin-bottom: 8px;
 }
-.table th, .table td {
+.data-table th {
   text-align: left;
-  padding: 12px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line-strong);
+  padding: 10px 12px 8px;
+}
+.data-table td {
   border-bottom: 1px solid var(--line);
+  padding: 10px 12px;
   vertical-align: top;
 }
-.table th {
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-dim);
+.data-table td:first-child { color: var(--ink); }
+/* A quiet hover wash so long directories stay scannable. */
+.data-table tbody tr { transition: background 0.15s; }
+.data-table tbody tr:hover td { background: var(--paper-wash); }
+.data-table tbody tr:hover td:first-child { color: var(--accent-ink); }
+
+/* About-page body copy */
+.prose p { margin-bottom: 14px; max-width: 68ch; }
+.prose ul { margin: 0 0 14px 20px; }
+.prose li { margin-bottom: 6px; }
+.prose strong { color: var(--ink); }
+
+/* The design card on the About page */
+.theme-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+.theme-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--paper-raise);
+}
+.theme-card-swatch { height: 64px; display: flex; }
+.theme-card-swatch span { flex: 1; }
+/* The signal colours get a little more room than the two darks. */
+.theme-card-swatch span:nth-child(3) { flex: 1.5; }
+.theme-card-swatch span:nth-child(4) { flex: 1.1; }
+.theme-card { position: relative; }
+.theme-card-body { padding: 16px 18px; }
+.theme-card-body h3 {
+  font-family: var(--font-display);
+  font-size: 18px;
   font-weight: 500;
-}
-.table td:first-child { font-family: var(--mono); color: var(--text); white-space: nowrap; }
-.table tr:last-child td { border-bottom: 0; }
-
-/* Code sample blocks. */
-.code-block {
-  background: #0A0C10;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 16px 18px;
-  overflow-x: auto;
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  line-height: 1.7;
-  color: var(--text-mid);
-}
-.code-block .c { color: #6B7280; }   /* comment */
-.code-block .k { color: #C792EA; }   /* keyword */
-.code-block .s { color: #9CDcfe; }   /* string  */
-
-/* Question / answer list for the class presentation. */
-.faq { display: grid; gap: 12px; }
-.faq details {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 14px 18px;
-}
-.faq summary {
-  cursor: pointer;
-  color: var(--text);
-  font-size: 0.95rem;
-  font-weight: 500;
-  list-style: none;
-}
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::before { content: "+ "; color: var(--accent); font-family: var(--mono); }
-.faq details[open] summary::before { content: "– "; }
-.faq p { margin-top: 10px; font-size: 0.9rem; color: var(--text-mid); }
-
-
-/* ---------- 10. LEAFLET MAP OVERRIDES ------------------ */
-/* Leaflet always draws a white box; these rules make its
-   controls and pop-ups match the dark theme. */
-.leaflet-container {
-  background: #0A0C10;
-  font-family: var(--font);
-  font-size: 0.85rem;
-}
-
-/* The satellite imagery is bright; dimming it a little keeps the
-   orange markers and the white place names easy to read, and lets
-   the map sit inside the dark page instead of shouting. */
-.leaflet-tile-pane {
-  filter: brightness(0.82) saturate(0.92);
-}
-.leaflet-popup-content-wrapper,
-.leaflet-popup-tip {
-  background: var(--panel);
-  color: var(--text-mid);
-  border: 1px solid var(--line);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-}
-.leaflet-popup-content { margin: 14px 16px; }
-.popup-title {
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: 1rem;
+  color: var(--ink);
   margin-bottom: 6px;
 }
-.popup-place { color: var(--text); margin-bottom: 8px; }
-.popup-line {
-  font-family: var(--mono);
-  font-size: 0.76rem;
-  color: var(--text-dim);
+.theme-card-body p { font-size: 13px; }
+/* ---- 11b. About v3 — fact strip, note cards, what's-new, stack ---- */
+
+/* "By the numbers" — one row of quiet figures under the lede. */
+.fact-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  margin: 4px 0 0;
 }
-.popup-line b { color: var(--text-mid); font-weight: 500; }
-.leaflet-popup-close-button { color: var(--text-dim) !important; }
-.leaflet-control-zoom a {
-  background: var(--panel) !important;
-  color: var(--text) !important;
+.fact-cell {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-raise);
+  padding: 13px 8px 11px;
+  text-align: center;
+  box-shadow: var(--shadow-1);
+}
+.fact-num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.fact-label {
+  display: block;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Engineering notes — numbered cards in a responsive grid, replacing
+   the old wall of bold-lead-in paragraphs. */
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+}
+.note-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-raise);
+  padding: 16px 18px 15px;
+  box-shadow: var(--shadow-1);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.note-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  transform: translateY(-1px);
+}
+.note-idx {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 999px;
+  padding: 2px 9px;
+  margin-bottom: 10px;
+}
+.note-title {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+.note-card p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin: 0;
+  max-width: none;
+}
+
+/* What's new — a two-column ledger of entries. */
+.whatsnew-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 14px 22px;
+}
+.wn-item {
+  border-left: 2px solid var(--line-strong);
+  padding: 3px 0 3px 16px;
+  transition: border-color 0.2s;
+}
+.wn-item:hover { border-color: var(--accent); }
+.wn-item h3 {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-bottom: 5px;
+}
+.wn-item p { font-size: 13px; line-height: 1.6; margin: 0; }
+
+/* Technology stack — two text columns where there is room, one on
+   phones; CSS columns reflow automatically, no media query needed. */
+.stack-list {
+  list-style: none;
+  columns: 2 300px;
+  column-gap: 36px;
+}
+.stack-list li {
+  position: relative;
+  break-inside: avoid;
+  padding: 11px 0 11px 20px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.stack-list li:last-child { border-bottom: none; }
+.stack-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 18px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* ---- 11c. About v4 — the full-width two-rail desktop layout --------
+   On wide screens the About page becomes an editorial spread: every
+   section rides a sticky label rail on the left while its content
+   takes the full remaining width — long prose flows in two balanced
+   columns, so the page stops feeling like a narrow strip centred in
+   empty space. Below 1021px everything stacks exactly as before. */
+
+/* Narrow caps relaxed: the rails and columns manage the measure now. */
+.section-body { min-width: 0; }
+.section-body > p { max-width: 72ch; }
+.section-body--flow > p { max-width: none; }
+
+@media (min-width: 1021px) {
+  /* Section rhythm moves from the label's own margin to the section
+     itself, now that the label sits in a rail. */
+  .about-section { margin-top: 54px; }
+  .page-header + .about-section { margin-top: 18px; }
+
+  /* A touch more canvas for the reading pages. */
+  body[data-page="about"] main.container { max-width: 1240px; }
+
+  /* Header: lede on the left, fact strip as a 2×3 card grid on the
+     right — the header fills the width instead of stacking. */
+  .about-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 52px;
+    align-items: end;
+  }
+  .about-header .fact-strip {
+    grid-template-columns: repeat(2, 1fr);
+    align-content: end;
+    margin: 0;
+  }
+
+  /* The two-rail grid: sticky label left, content right. */
+  .about-section {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    column-gap: 48px;
+  }
+  .about-section > .section-label {
+    position: sticky;
+    top: 92px;
+    align-self: start;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0 0;
+    text-align: left;
+  }
+  .about-section > .section-label::after { display: none; }
+  .about-section > .section-label .idx {
+    font-size: 15px;
+    letter-spacing: 3px;
+  }
+
+  /* Long prose flows through two balanced columns with a hairline
+     rule; the pullquote spans them both. */
+  .section-body--flow {
+    columns: 2 330px;
+    column-gap: 48px;
+    column-rule: 1px solid var(--line);
+  }
+  .section-body--flow .pullquote {
+    column-span: all;
+    max-width: none;
+    margin-top: 26px;
+  }
+}
+
+/* =====================================================================
+   12. LEAFLET OVERRIDES — controls, popups, legend, ISS marker
+===================================================================== */
+.leaflet-container { background: var(--plate); font-family: var(--font-body); }
+
+/* Attribution strip matches the plate, not Leaflet's white default. */
+.leaflet-control-attribution {
+  background: var(--attribution-bg) !important;
+  color: var(--attribution-ink) !important;
+  font-size: 12px !important;
+}
+.leaflet-control-attribution a { color: var(--attribution-ink) !important; }
+
+/* Zoom buttons */
+.leaflet-bar a {
+  background: var(--paper-raise) !important;
+  color: var(--ink) !important;
   border-color: var(--line) !important;
 }
-.leaflet-control-attribution {
-  background: rgba(10, 12, 16, 0.82) !important;
-  color: var(--text-dim) !important;
-}
-.leaflet-control-attribution a { color: var(--text-mid) !important; }
-
-
-/* ---------- 11. SMALL SCREENS -------------------------- */
-@media (max-width: 900px) {
-  .feed-grid, .steps, .cards-3 { grid-template-columns: 1fr; }
-  .cards-2 { grid-template-columns: 1fr; }
-  .split, .weather-grid { grid-template-columns: 1fr; }
-  .stat-grid, .stat-grid.six, .stat-grid.eight { grid-template-columns: repeat(2, 1fr); }
-  .stat-grid.eight .stat-value { font-size: 1.1rem; }
-  .daily-strip { grid-template-columns: repeat(4, 1fr); }
-  .pollutants { grid-template-columns: repeat(2, 1fr); }
-  .log-panel { max-height: 460px; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
+.leaflet-bar a:hover {
+  background: var(--paper-wash) !important;
+  color: var(--accent) !important;
 }
 
-@media (max-width: 720px) {
-  .container { padding: 0 16px; }
+/* Map popups */
+.leaflet-popup-content-wrapper {
+  background: var(--paper-raise);
+  color: var(--ink-mid);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+.leaflet-popup-tip { background: var(--paper-raise); }
+.leaflet-popup-content { margin: 14px 16px; font-size: 13px; }
 
-  /* The nav becomes a drop-down panel behind the hamburger. */
-  .nav-toggle { display: block; }
-  .nav-links {
+.popup-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.popup-place { color: var(--accent-ink); font-size: 13px; margin-bottom: 8px; }
+.popup-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 3px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.popup-row span:first-child { color: var(--ink-soft); }
+.popup-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 13.5px;
+}
+
+/* Magnitude legend (custom Leaflet control) */
+.mag-legend {
+  background: var(--attribution-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-mid);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.legend-title {
+  letter-spacing: 2px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+.mag-legend .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+}
+.mag-legend .swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ISS marker (a divIcon — our own HTML as the marker) */
+.iss-marker { position: relative; }
+.iss-label {
+  position: absolute;
+  left: 48px;
+  top: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: var(--plate-ink);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  white-space: nowrap;
+}
+
+/* =====================================================================
+   13. ANIMATIONS
+===================================================================== */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.page-enter { animation: pageEnter 0.45s ease both; }
+
+@keyframes menuDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- Weather-symbol loops (section 8b) — quiet, transform/opacity only */
+@keyframes wxRays { to { transform: rotate(360deg); } }
+
+@keyframes wxTwinkle {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+@keyframes wxDrift {
+  from { transform: translateX(-1.6px); }
+  to   { transform: translateX(1.6px); }
+}
+
+@keyframes wxFall {
+  0%   { transform: translateY(-1px); opacity: 0; }
+  30%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translateY(6px); opacity: 0; }
+}
+
+@keyframes wxFlash {
+  0%, 86%, 94%, 100% { opacity: 1; }
+  90%                 { opacity: 0.25; }
+}
+
+@keyframes wxFogDrift {
+  from { transform: translateX(-3px); }
+  to   { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* =====================================================================
+   14. RESPONSIVE — 1020 / 880 / 640
+===================================================================== */
+
+/* ---- ≤1020px: two-panel rows stack, stat strips go 2-up ---- */
+@media (max-width: 1020px) {
+  .weather-grid { grid-template-columns: 1fr; }
+  .node-grid { grid-template-columns: 1fr; }
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid-six { grid-template-columns: repeat(3, 1fr); }
+  .split { grid-template-columns: 1fr; }
+  .quake-list { max-height: 360px; }
+  .theme-cards { grid-template-columns: 1fr; }
+  .fact-strip { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ---- ≤880px: hamburger navigation ---- */
+@media (max-width: 880px) {
+  .nav-toggle { display: flex; }
+  .nav-menu {
+    display: none;
     position: absolute;
     top: 64px;
     left: 0;
@@ -1179,30 +1876,524 @@ input[type="search"]:focus { outline: none; border-color: var(--accent); }
     flex-direction: column;
     align-items: stretch;
     gap: 2px;
-    padding: 10px 16px 16px;
-    background: #0E1116;
+    background: var(--paper);
     border-bottom: 1px solid var(--line);
-    display: none;
+    box-shadow: 0 24px 48px -20px rgba(0, 0, 0, 0.55);
+    padding: 10px 24px 16px;
   }
-  .nav-links.open { display: flex; }
-  .nav-links a { padding: 12px; }
+  .nav-menu.open {
+    display: flex;
+    animation: menuDown 0.22s ease both;
+  }
+  .nav-menu .nav-link { padding: 12px 6px; font-size: 15px; }
+  .nav-link::after { display: none; }   /* no underline in the stacked menu */
 
-  .hero { padding: 44px 0 0; }
-  .page-head { padding: 32px 0 24px; }
-  .clock { width: 100%; }
-  .map, .map.tall { height: 380px; }
-  .current { flex-wrap: wrap; }
-  .current-place { margin-left: 0; text-align: left; flex-basis: 100%; }
-  .temp-chart { height: 150px; gap: 2px; }
-  .daily-strip { grid-template-columns: repeat(2, 1fr); }
-  .pollutants { grid-template-columns: 1fr; }
-  .stat-value { font-size: 1.25rem; }
-  .city-field { width: 100%; }
-  input[type="search"] { width: 100%; }
-  .footer-grid { grid-template-columns: 1fr; gap: 28px; }
+  .detail-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-grid-six { grid-template-columns: repeat(2, 1fr); }
+  .page-header-side { padding-bottom: 0; }
 }
 
-/* Respect visitors who prefer less movement. */
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+/* ---- ≤640px: phones ---- */
+@media (max-width: 640px) {
+  .container { padding-inline: 18px; }
+
+  /* The About-page data tables have unbreakable endpoint strings, so
+     at phone width each row becomes a stacked card: the first cell is
+     the heading, the rest flow underneath. (A bare display:block on a
+     <table> squeezes the columns instead of scrolling them — this
+     actually reads.) */
+  .data-table, .data-table tbody, .data-table tr, .data-table td {
+    display: block;
+    width: 100%;
+  }
+  .data-table thead { display: none; }
+  .data-table tr {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-raise);
+    padding: 12px 14px 10px;
+    margin-bottom: 10px;
+  }
+  .data-table td {
+    border: none;
+    padding: 2px 0;
+    overflow-wrap: anywhere;      /* long endpoints wrap, never clip */
+  }
+  .data-table td:first-child {
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    color: var(--ink);
+    padding: 0 0 6px;
+  }
+  .data-table td:first-child.mono {
+    font-family: var(--font-mono);   /* colophon filenames stay mono */
+    font-size: 13.5px;
+    letter-spacing: 0.3px;
+  }
+
+  .hero { padding-top: 44px; }
+  .hero-clock { flex-direction: column; gap: 4px; }
+
+  .current-main { gap: 16px; }
+  .current-temp { font-size: 52px; }
+  .current-icon svg { width: 64px; height: 64px; }
+  .aqi-value { font-size: 48px; }
+  .node-wx-icon svg { width: 40px; height: 40px; }
+  .node-glyph svg { width: 36px; height: 36px; }
+  .node-wx-row { gap: 12px; }
+
+  .city-search { width: 100%; }
+  .station-side { width: 100%; justify-content: space-between; }
+
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .node-card { padding: 18px; }
+  .fact-strip { grid-template-columns: repeat(2, 1fr); }
+  .fact-num { font-size: 24px; }
+
+  .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+
+  .panel { padding: 16px; }
+  .page-title { font-size: 30px; }
+}
+
+/* =====================================================================
+   16. V2 COMPONENTS — everything added in the second edition
+   ---------------------------------------------------------------------
+   Skip link (all pages); dual clock, strongest-event callout and a
+   colour-coded session log (home); wind dial, sun & moon strip,
+   chart summary and the seven-day outlook (weather); the seismic
+   pulse panel, sort chips and the popup warning row (seismic); the
+   station artwork, the you marker and the sunlight readout
+   (orbital). Ordered by page.
+===================================================================== */
+
+/* ---- 16a. Skip-to-content (every page) ---- */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: 0 0 var(--radius) 0;
+}
+.skip-link:focus { left: 0; }
+
+/* ---- 16b. Home: dual clock ---- */
+.clock-sep {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+}
+.clock-value--local {
+  font-size: 20px;
+  color: var(--ink-mid);
+}
+.clock-date {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--ink-soft);
+}
+
+/* ---- 16c. Home: strongest-event callout ---- */
+.quake-callout {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: var(--paper-raise);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);   /* repainted by js/pages/home.js */
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-top: 18px;
+  box-shadow: var(--shadow-1);
+}
+.quake-callout[hidden] { display: none; }
+.qc-mag {
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1;
+}
+.qc-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 220px;
+}
+.qc-place {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.qc-meta {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin-top: 3px;
+}
+.qc-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.qc-link:hover { color: var(--accent); }
+
+/* ---- 16d. Home: colour-coded session log ---- */
+.terminal-body li {
+  position: relative;
+  padding-left: 17px;
+}
+.terminal-body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.terminal-body li.t-sys::before { background: var(--accent); }
+.terminal-body li.t-ok::before  { background: var(--ok); }
+.terminal-body li.t-err::before { background: var(--bad); }
+
+/* ---- 16e. Weather: wind dial ---- */
+.wind-dial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.wind-dial svg { width: 132px; height: 132px; overflow: visible; }
+.wd-ring {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+.wd-tick { stroke: var(--line-strong); stroke-width: 1; }
+.wd-card {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink-soft);
+  text-anchor: middle;
+}
+.wd-needle {
+  transform-box: view-box;
+  transform-origin: 70px 70px;
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wd-head { fill: var(--accent); }
+.wd-shaft {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.wd-hub {
+  fill: var(--paper-raise);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+.wd-sub {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.4px;
+  color: var(--ink-soft);
+}
+
+/* ---- 16f. Weather: sun & moon strip ---- */
+.sun-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding: 13px 2px 18px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-mid);
+}
+.sun-times[hidden] { display: none; }
+.st-cell {
+  padding: 0 14px;
+  border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
+.st-cell:first-child { padding-left: 2px; border-left: none; }
+.st-cell b { color: var(--ink); font-weight: 600; }
+.st-moon { color: var(--ink-soft); }
+
+/* ---- 16g. Weather: chart summary + night-tinted bars ---- */
+.chart-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+.cs-chip {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: var(--ink-mid);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 11px;
+  white-space: nowrap;
+}
+.cs-chip b { color: var(--accent-ink); font-weight: 600; }
+.cs-chip--note { color: var(--ink-soft); border-style: dashed; }
+
+.chart-bar--night {
+  background: linear-gradient(180deg, var(--chart-na), var(--chart-nb));
+}
+
+/* ---- 16h. Weather: seven-day outlook ---- */
+.daily-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+}
+.day-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  background: var(--paper-dim);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 10px 11px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.day-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  transform: translateY(-2px);
+}
+.day-card--today {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.day-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.day-card--today .day-name { color: var(--accent); }
+.day-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.day-icon svg { width: 38px; height: 38px; }
+.day-temps {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+}
+.day-hi { color: var(--ink); }
+.day-card--today .day-hi { color: var(--accent-ink); }
+.day-lo { color: var(--ink-soft); font-size: 15px; }
+.day-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.3px;
+}
+
+/* ---- 16i. Seismic: pulse panel + sort chips + popup warning ---- */
+.pulse-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.pulse-fig { margin: 0; }
+.pulse-fig figcaption {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 12px;
+}
+.pulse-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.pulse-row-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-mid);
+  width: 48px;
+  flex-shrink: 0;
+}
+.pulse-row-track {
+  flex: 1;
+  height: 10px;
+  background: var(--paper-dim);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.pulse-row-bar {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+.pulse-row-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  width: 32px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.pulse-hour-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 104px;
+}
+.pulse-hour-bar {
+  position: relative;
+  flex: 1;
+  min-height: 3px;
+  background: var(--line-strong);
+  border-radius: 2px 2px 0 0;
+  transition: background 0.2s;
+}
+.pulse-hour-bar:hover { background: var(--ink-soft); }
+.pulse-hour-bar--now { background: var(--accent); }
+.pulse-hour-bar--now:hover { background: var(--accent-ink); }
+.pulse-hour-bar span {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.pulse-hour-bar:hover span { opacity: 1; }
+.pulse-hour-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 7px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.sort-row {
+  margin-top: 12px;
+  align-items: center;
+}
+.sort-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-right: 4px;
+}
+.popup-row--warn span:last-child {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+/* ---- 16j. Orbital: station artwork, you marker, sunlight readout ---- */
+.iss-marker .iss-art {
+  display: block;
+  width: 44px;
+  height: 25px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 5px rgba(0, 0, 0, 0.7));
+}
+.iss-art .iss-truss {
+  stroke: var(--plate-soft);
+  stroke-width: 1.6;
+}
+.iss-art .iss-panel {
+  fill: rgba(16, 22, 32, 0.92);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+.iss-art .iss-mod { fill: var(--accent); }
+.iss-art .iss-hubdot { fill: var(--plate); }
+/* Radar ping behind the station. */
+.iss-marker::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: issPing 3.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes issPing {
+  0%   { transform: scale(0.35); opacity: 0.55; }
+  70%  { opacity: 0.06; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+
+.you-marker { position: relative; }
+.you-dot {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #E8E4DA;
+  border: 2px solid rgba(10, 14, 22, 0.75);
+  box-shadow: 0 0 0 3px rgba(232, 228, 218, 0.25);
+}
+.you-label {
+  position: absolute;
+  left: 17px;
+  top: -1px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #E8E4DA;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+}
+
+.stat-value.iss-sun { color: var(--accent); }
+.stat-value.iss-shadow { color: var(--ink-soft); }
+
+
+/* ---- 16l. V2 responsive ---- */
+@media (max-width: 1020px) {
+  .pulse-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .hero-clock { flex-wrap: wrap; row-gap: 6px; }
+  .clock-value--local { font-size: 17px; }
+  .wind-dial svg { width: 104px; height: 104px; }
+  .st-cell { padding: 0 10px; }
+  .qc-mag { font-size: 23px; }
+  .day-temps { font-size: 18px; }
 }
